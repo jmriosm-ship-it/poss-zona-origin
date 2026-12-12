@@ -30,7 +30,7 @@ export default function Ventas() {
   const qImei = texto.toUpperCase()
   // se busca por número de venta o por IMEI / serial (útil para ver la garantía de un equipo)
   const coincide = (v) =>
-    !texto || String(v.numero).includes(q) || etiquetaVenta(v).toLowerCase().includes(texto.toLowerCase()) || (texto.length >= 4 && v.items.some((i) => (i.imeis || []).some((m) => m.includes(qImei))))
+    !texto || String(v.numero).includes(q) || etiquetaVenta(v).toLowerCase().includes(texto.toLowerCase()) || `${v.clienteNombre || ''} ${v.clienteCedula || ''}`.toLowerCase().includes(texto.toLowerCase()) || (texto.length >= 4 && v.items.some((i) => (i.imeis || []).some((m) => m.includes(qImei))))
   // al buscar se mira en todas las ventas, sin importar el filtro de fecha
   const rango = rangoDe(periodo, desde, hasta)
   const lista = ventas.filter((v) => (texto || enRango(v.fecha, rango)) && coincide(v))
@@ -56,7 +56,7 @@ export default function Ventas() {
           <FiltroFechas periodo={periodo} onPeriodo={setPeriodo} desde={desde} hasta={hasta} onDesde={setDesde} onHasta={setHasta} />
           <label className="buscar">
             <Icono nombre="buscar" tam={18} />
-            <input placeholder="Buscar por número de venta o IMEI" value={buscar} onChange={(e) => setBuscar(e.target.value)} />
+            <input placeholder="Buscar por venta, cliente, cédula o IMEI" value={buscar} onChange={(e) => setBuscar(e.target.value)} />
           </label>
         </div>
 

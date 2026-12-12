@@ -32,6 +32,7 @@ export default function Recibo({ venta, onCerrar, textoCerrar = 'Nueva venta' })
           {venta.caja && <p>Des: {venta.caja}</p>}
           {venta.vendedorNombre && <p>Atendido por: {venta.vendedorNombre}</p>}
           <p>Cliente: {venta.clienteNombre || 'cliente esporádico'}</p>
+          {venta.clienteCedula && <p>C.C.: {venta.clienteCedula}</p>}
           <hr />
           <div className="t-fila t-enc">
             <span>Producto</span>

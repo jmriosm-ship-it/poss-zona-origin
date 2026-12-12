@@ -353,8 +353,8 @@ export default function Caja() {
         cedula: clienteVenta.cedula || '',
         autorizacion: clienteVenta.autorizacion,
       })
-    } else if (credito && clienteVenta) {
-      // si al hacer el crédito se escribió la cédula de un cliente que no la tenía, se guarda en su ficha
+    } else if (clienteVenta) {
+      // si al cobrar se escribió la cédula de un cliente que no la tenía, se guarda en su ficha
       const existente = clientes.find((c) => c.id === clienteVenta.id)
       if (existente && existente.cedula !== clienteVenta.cedula) guardarCliente({ ...existente, cedula: clienteVenta.cedula })
     }
@@ -369,11 +369,13 @@ export default function Caja() {
       cambio,
       puntosUsados,
       puntosGanados: clienteVenta ? Math.floor((total / 1000) * config.puntosPorMil) : 0,
-      ...(clienteVenta ? { clienteId: clienteVenta.id, clienteNombre: clienteVenta.nombre } : {}),
+      ...(clienteVenta ? { clienteId: clienteVenta.id } : {}),
+      clienteNombre: clienteVenta?.nombre || extra.clienteNombre,
+      clienteCedula: extra.clienteCedula,
       ...(plan
         ? { credito: { plazo: credito.plazo, tasa: credito.tasa, cuotaValor: plan.cuotaValor, totalCredito: plan.totalCredito, cuotaInicial: credito.cuotaInicial, primeraFecha: credito.primeraFecha, frecuencia: credito.frecuencia || 'mensual' } }
         : {}),
-      ...(extra?.financieraNombre ? { financieraNombre: extra.financieraNombre } : {}),
+      ...(extra.financieraNombre ? { financieraNombre: extra.financieraNombre } : {}),
       vendedorId: usuario?.id,
       vendedorNombre: usuario?.nombre,
     })

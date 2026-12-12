@@ -51,7 +51,7 @@ export default function DetalleVenta({ ventaId, onCerrar, autorizado = false }) 
           <div>
             <h2>Venta {etiquetaVenta(venta)}</h2>
             <p className="sub">
-              {fechaHora(venta.fecha)} {venta.vendedorNombre && `· ${venta.vendedorNombre}`} {venta.clienteNombre && `· ${venta.clienteNombre}`}{' '}
+              {fechaHora(venta.fecha)} {venta.vendedorNombre && `· ${venta.vendedorNombre}`} {venta.clienteNombre && `· ${venta.clienteNombre}`} {venta.clienteCedula && `· C.C. ${venta.clienteCedula}`}{' '}
               {anulada && '· ANULADA'}
             </p>
           </div>

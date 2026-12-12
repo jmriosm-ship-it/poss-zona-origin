@@ -22,7 +22,7 @@ export default function Facturas() {
   const enPapelera = todas.filter((f) => f.eliminada).length
   // recibos de todas las ventas: se guardan solos al vender
   const recibos = ventas
-    .filter((v) => !q || [etiquetaVenta(v), v.clienteNombre, v.vendedorNombre, v.caja, ...v.items.map((i) => i.nombre), ...v.items.flatMap((i) => i.imeis || [])].some((t) => (t || '').toLowerCase().includes(q)))
+    .filter((v) => !q || [etiquetaVenta(v), v.clienteNombre, v.clienteCedula, v.vendedorNombre, v.caja, ...v.items.map((i) => i.nombre), ...v.items.flatMap((i) => i.imeis || [])].some((t) => (t || '').toLowerCase().includes(q)))
     .sort((a, b) => (a.fecha < b.fecha ? 1 : -1))
     .slice(0, 200)
 
@@ -51,7 +51,7 @@ export default function Facturas() {
         <div className="filtros">
           <label className="buscar" style={{ flex: 1, maxWidth: 420 }}>
             <Icono nombre="buscar" tam={18} />
-            <input placeholder="Buscar por ticket, cliente, vendedor, producto o IMEI" value={buscar} onChange={(e) => setBuscar(e.target.value)} />
+            <input placeholder="Buscar por ticket, cliente, cédula, vendedor, producto o IMEI" value={buscar} onChange={(e) => setBuscar(e.target.value)} />
           </label>
         </div>
         {vista === 'recibos' ? (
@@ -77,7 +77,10 @@ export default function Facturas() {
                       {v.estado === 'anulada' && <small className="promo-txt" style={{ color: 'var(--rojo)' }}>Anulada</small>}
                     </td>
                     <td>{fechaHora(v.fecha)}</td>
-                    <td>{v.clienteNombre || 'Mostrador'}</td>
+                    <td>
+                      {v.clienteNombre || 'Mostrador'}
+                      {v.clienteCedula && <small className="gris">C.C. {v.clienteCedula}</small>}
+                    </td>
                     <td>{v.vendedorNombre || '—'}</td>
                     <td>{dinero(v.total)}</td>
                     <td className="acciones">

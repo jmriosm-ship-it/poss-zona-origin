@@ -58,7 +58,7 @@ export function construirMovimientos({ ventas, compras, abonos, creditos, gastos
 
   for (const v of ventas) {
     const anulada = v.estado === 'anulada'
-    agregar('venta', v.id, v.fecha, `${num(v.numero, v.caja)} · ${resumen(v.items)}${v.clienteNombre ? ' · ' + v.clienteNombre : ''} · ${v.pagos.map((p) => p.medio).join(' + ')}`, v.total, {
+    agregar('venta', v.id, v.fecha, `${num(v.numero, v.caja)} · ${resumen(v.items)}${v.clienteNombre ? ' · ' + v.clienteNombre : ''}${v.clienteCedula ? ' · C.C. ' + v.clienteCedula : ''} · ${v.pagos.map((p) => p.medio).join(' + ')}`, v.total, {
       quien: [v.vendedorNombre, v.caja].filter(Boolean).join(' · '),
       numero: v.numero,
       estado: anulada ? 'Anulada' : '',

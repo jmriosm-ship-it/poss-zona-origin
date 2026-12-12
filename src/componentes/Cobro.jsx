@@ -31,7 +31,7 @@ export default function Cobro({ total, ticket, articulos, clienteInicial, lineas
   const [nombreFin, setNombreFin] = useState('')
   const financieras = [...new Set(ventasAntes.map((x) => x.financieraNombre).filter(Boolean))]
   const [clienteId, setClienteId] = useState('')
-  const [nombre, setNombre] = useState('')
+  const [nombre, setNombre] = useState(clienteInicial?.nombre || '') // va en la factura, sea cual sea el medio de pago
   const [telefono, setTelefono] = useState('')
   const [autoriza, setAutoriza] = useState(false)
   const [cedula, setCedula] = useState(clienteInicial?.cedula || '')
@@ -56,7 +56,8 @@ export default function Cobro({ total, ticket, articulos, clienteInicial, lineas
   const hayFiado = num('fiado') > 0
   const hayCredito = num('credito') > 0
   const pideCliente = (hayFiado || hayCredito) && !clienteInicial
-  const clienteListo = !pideCliente || clienteId !== '' || (nombre.trim() !== '' && autoriza)
+  const clienteListo = !pideCliente || clienteId !== '' || autoriza
+  const datosListos = nombre.trim() !== '' && cedula.trim().length >= 5
 
   // Crédito en cuotas: lo que no se financia ni se fía es la cuota inicial
   const inicial = total - num('credito') - num('fiado') - num('financiera')
@@ -65,16 +66,14 @@ export default function Cobro({ total, ticket, articulos, clienteInicial, lineas
   const totalCredito = cuota * Number(plazo)
   const errorCredito = !hayCredito
     ? ''
-    : cedula.trim() === ''
-      ? 'Escribe la cédula del cliente para el crédito.'
-      : inicialPct + 0.0001 < (Number(config.creditoInicialMin) || 0)
+    : inicialPct + 0.0001 < (Number(config.creditoInicialMin) || 0)
         ? `La cuota inicial mínima es ${config.creditoInicialMin}% (${dinero((total * config.creditoInicialMin) / 100)}).`
         : tasaMax && Number(tasa) > tasaMax
           ? `El interés (${tasa}%) supera el tope mensual permitido (${tasaMax}%).`
           : ''
 
   const financieraLista = !hayFinanciera || nombreFin.trim() !== ''
-  const valido = pagado >= total && cambio <= num('efectivo') && clienteListo && !errorCredito && !exigePin && financieraLista
+  const valido = pagado >= total && cambio <= num('efectivo') && datosListos && clienteListo && !errorCredito && !exigePin && financieraLista
 
   // Cuota inicial por porcentaje: lo demás se financia; la inicial se anota en efectivo (se puede cambiar de medio)
   const aplicarInicial = (p) => {
@@ -100,11 +99,11 @@ export default function Cobro({ total, ticket, articulos, clienteInicial, lineas
         nuevo: true,
       }
     }
-    if (cliente && hayCredito) cliente = { ...cliente, cedula: cedula.trim() }
+    if (cliente) cliente = { ...cliente, cedula: cedula.trim() }
     const credito = hayCredito
       ? { financiado: num('credito'), plazo: Number(plazo), tasa: Number(tasa), primeraFecha: primera, cuotaInicial: inicial, frecuencia }
       : null
-    onConfirmar(pagos, cambio, cliente, credito, hayFinanciera ? { financieraNombre: nombreFin.trim() } : null)
+    onConfirmar(pagos, cambio, cliente, credito, { clienteNombre: nombre.trim(), clienteCedula: cedula.trim(), ...(hayFinanciera ? { financieraNombre: nombreFin.trim() } : {}) })
   }
 
   return (
@@ -151,6 +150,13 @@ export default function Cobro({ total, ticket, articulos, clienteInicial, lineas
                 </table>
               </div>
             )}
+            <div className="cliente-box">
+              <strong>Datos del cliente (van en la factura)</strong>
+              <div className="inline-form" style={{ marginTop: 8 }}>
+                <input placeholder="Nombre completo" value={nombre} readOnly={!!clienteInicial || clienteId !== ''} onChange={(e) => setNombre(e.target.value)} />
+                <input placeholder="Cédula" value={cedula} onChange={(e) => setCedula(e.target.value)} />
+              </div>
+            </div>
             <div className="metodos">
               {MEDIOS.map(([k, texto], i) => (
                 <div className={'metodo' + (num(k) > 0 ? ' con-valor' : '')} key={k}>
@@ -218,6 +224,7 @@ export default function Cobro({ total, ticket, articulos, clienteInicial, lineas
                     value={clienteId}
                     onChange={(e) => {
                       setClienteId(e.target.value)
+                      setNombre(clientes.find((c) => c.id === e.target.value)?.nombre || '')
                       setCedula(clientes.find((c) => c.id === e.target.value)?.cedula || '')
                     }}
                   >
@@ -232,7 +239,6 @@ export default function Cobro({ total, ticket, articulos, clienteInicial, lineas
                 {clienteId === '' && (
                   <>
                     <div className="inline-form" style={{ marginTop: 8 }}>
-                      <input placeholder="Nombre" value={nombre} onChange={(e) => setNombre(e.target.value)} />
                       <input placeholder="Teléfono (WhatsApp)" value={telefono} onChange={(e) => setTelefono(e.target.value)} />
                     </div>
                     <label className="casilla-acepto">
@@ -270,10 +276,6 @@ export default function Cobro({ total, ticket, articulos, clienteInicial, lineas
             {hayCredito && (
               <div className="cliente-box">
                 <div className="credito-campos">
-                  <label>
-                    <span>Cédula del cliente</span>
-                    <input value={cedula} onChange={(e) => setCedula(e.target.value)} />
-                  </label>
                   <label>
                     <span>Las cuotas se pagan</span>
                     <select
@@ -372,7 +374,8 @@ export default function Cobro({ total, ticket, articulos, clienteInicial, lineas
               </div>
             )}
             {pagado > total && cambio > num('efectivo') && <p className="error">El cambio solo se puede dar en efectivo.</p>}
-            {pideCliente && !clienteListo && <p className="error">Elige un cliente, o escribe el nombre del nuevo y marca su autorización.</p>}
+            {pideCliente && !clienteListo && <p className="error">Elige un cliente, o marca la autorización del cliente nuevo.</p>}
+            {!datosListos && <p className="error">Escribe el nombre y la cédula del cliente.</p>}
 
             <button type="submit" className="btn oscuro btn-cobrar" disabled={!valido}>
               Confirmar venta
