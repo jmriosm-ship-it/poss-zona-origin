@@ -2,6 +2,7 @@ import { useState } from 'react'
 import Icono from '../componentes/Iconos.jsx'
 import FormCompra from '../componentes/FormCompra.jsx'
 import FacturaVenta from '../componentes/FacturaVenta.jsx'
+import MarcarPagada from '../componentes/MarcarPagada.jsx'
 import { useCompras, registrarCompra, editarCompra, anularCompra } from '../almacen.js'
 import { dinero, fechaLarga, pagadoCompra, saldoCompra } from '../utils.js'
 
@@ -9,6 +10,7 @@ export default function Compras() {
   const compras = useCompras()
   const [abierto, setAbierto] = useState(false)
   const [editando, setEditando] = useState(null)
+  const [pagando, setPagando] = useState(null)
 
   const invertido = compras.filter((c) => !c.anulada).reduce((s, c) => s + c.total, 0)
   const porPagar = compras.reduce((s, c) => s + saldoCompra(c), 0)
@@ -71,6 +73,11 @@ export default function Compras() {
                       )}
                     </td>
                     <td>
+                      {!c.anulada && saldo > 0 && (
+                        <button className="enlace" style={{ marginRight: 10, fontWeight: 700 }} onClick={() => setPagando(c)}>
+                          Pagado
+                        </button>
+                      )}
                       <FacturaVenta compra={c} className="enlace" />
                       {!c.anulada && (
                         <button className="enlace" style={{ marginLeft: 10 }} onClick={() => setEditando(c)}>
@@ -99,6 +106,8 @@ export default function Compras() {
           </table>
         )}
       </div>
+
+      {pagando && <MarcarPagada compra={pagando} onCerrar={() => setPagando(null)} />}
 
       {editando && (
         <FormCompra
