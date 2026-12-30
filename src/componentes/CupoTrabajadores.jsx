@@ -1,81 +1,10 @@
 import { useState } from 'react'
-import { useUsuarios, useNomina, guardarUsuario, registrarConsumo, anularConsumo } from '../almacen.js'
-import PagarSueldo from './PagarSueldo.jsx'
+import { registrarConsumo, anularConsumo } from '../almacen.js'
 import { estadoCupo } from '../nomina.js'
 import { dinero, fechaHora } from '../utils.js'
 
-// Cupo de cada trabajador, lo que ha sacado, y el pago del sueldo con el descuento
-export default function CupoTrabajadores() {
-  const usuarios = useUsuarios()
-  const nomina = useNomina()
-  const [consumo, setConsumo] = useState(null) // usuario al que se le registra un consumo
-  const [pago, setPago] = useState(null) // usuario al que se le paga
-  const [historial, setHistorial] = useState(null)
-
-  return (
-    <div className="panel" style={{ marginTop: 16 }}>
-      <div className="panel-cabeza">
-        <div>
-          <h2>Cupo y pagos de trabajadores</h2>
-          <p className="sub">Lo que cada uno puede sacar de la tienda. Al pagar el sueldo se descuenta y queda el registro.</p>
-        </div>
-      </div>
-      <table className="tabla">
-        <thead>
-          <tr>
-            <th>Trabajador</th>
-            <th>Cupo</th>
-            <th>Ha sacado (sin pagar)</th>
-            <th>Disponible</th>
-            <th />
-          </tr>
-        </thead>
-        <tbody>
-          {usuarios.map((u) => {
-            const e = estadoCupo(u, nomina)
-            return (
-              <tr key={u.id}>
-                <td>
-                  <strong>{u.nombre}</strong>
-                  {u.sueldo > 0 && <small className="gris">Sueldo {dinero(u.sueldo)}</small>}
-                </td>
-                <td>
-                  <input
-                    type="number"
-                    min="0"
-                    style={{ width: 110 }}
-                    value={u.cupo ?? ''}
-                    placeholder="0"
-                    onChange={(ev) => guardarUsuario({ ...u, cupo: Math.max(0, Number(ev.target.value) || 0) })}
-                  />
-                </td>
-                <td>{e.pendiente > 0 ? <strong style={{ color: 'var(--rojo)' }}>{dinero(e.pendiente)}</strong> : '—'}</td>
-                <td>{dinero(e.disponible)}</td>
-                <td className="acciones">
-                  <button className="enlace" onClick={() => setConsumo(u)}>
-                    Registrar consumo
-                  </button>
-                  <button className="enlace" style={{ marginLeft: 10 }} onClick={() => setPago(u)}>
-                    Pagar sueldo
-                  </button>
-                  <button className="enlace" style={{ marginLeft: 10 }} onClick={() => setHistorial(u)}>
-                    Historial
-                  </button>
-                </td>
-              </tr>
-            )
-          })}
-        </tbody>
-      </table>
-
-      {consumo && <ModalConsumo usuario={consumo} nomina={nomina} onCerrar={() => setConsumo(null)} />}
-      {pago && <PagarSueldo usuario={pago} onCerrar={() => setPago(null)} />}
-      {historial && <ModalHistorial usuario={historial} nomina={nomina} onCerrar={() => setHistorial(null)} />}
-    </div>
-  )
-}
-
-function ModalConsumo({ usuario, nomina, onCerrar }) {
+// Ventanas del cupo de un trabajador: registrar lo que saca y ver su historial
+export function ModalConsumo({ usuario, nomina, onCerrar }) {
   const e = estadoCupo(usuario, nomina)
   const [concepto, setConcepto] = useState('')
   const [valor, setValor] = useState('')
@@ -121,7 +50,7 @@ function ModalConsumo({ usuario, nomina, onCerrar }) {
   )
 }
 
-function ModalHistorial({ usuario, nomina, onCerrar }) {
+export function ModalHistorial({ usuario, nomina, onCerrar }) {
   const lista = nomina.filter((r) => r.usuarioId === usuario.id).sort((a, b) => (a.fecha < b.fecha ? 1 : -1))
   return (
     <div className="fondo-modal" onMouseDown={(ev) => ev.target === ev.currentTarget && onCerrar()}>

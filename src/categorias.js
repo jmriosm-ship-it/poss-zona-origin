@@ -1,6 +1,6 @@
 // Categorías de la tienda (las mismas de la página web). Son permanentes: siempre salen en Inicio, Caja e Inventario,
-// aunque no tengan productos. Se agregan, ordenan y borran en Configuración → Categorías.
-export const CATEGORIAS_BASE = ['iPhone', 'MacBook', 'AppleWatch', 'Monastery', 'Perfumes', 'Chevignon', 'AirPods', 'Accesorios']
+// aunque no tengan productos. Se agregan, ordenan y borran en Básicos → Categorías.
+export const CATEGORIAS_BASE = ['iPhone', 'MacBook', 'AppleWatch', 'Monastery', 'Perfumes', 'Chevignon', 'AirPods', 'Cargadores', 'Audífonos', 'Accesorios']
 
 // "Perfume" y "Perfumes", o "iPhone" y "IPHONE", cuentan como la misma categoría
 export const claveCategoria = (t) =>

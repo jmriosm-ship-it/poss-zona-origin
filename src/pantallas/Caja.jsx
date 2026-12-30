@@ -16,7 +16,7 @@ import HistorialCierres from '../componentes/HistorialCierres.jsx'
 import BuscadorProductos from '../componentes/BuscadorProductos.jsx'
 import { activarSonido, pitar, useLector } from '../lector.js'
 import { listarCategorias } from '../categorias.js'
-import { useProductos, useClientes, useVentas, usePromos, useConfig, useTurnos, registrarVenta, registrarCredito, guardarCliente, registrarAccion } from '../almacen.js'
+import { useProductos, useClientes, useVentas, usePromos, useConfig, useTurnos, registrarVenta, registrarCredito, guardarCliente, recibirRetoma, cotizacionPorCobrar, pedirCobro, marcarCotizacionVendida, registrarAccion } from '../almacen.js'
 import { useUsuario, descuentoMaximo } from '../auth.js'
 import PedirPinAdmin from '../componentes/PedirPinAdmin.jsx'
 import { armarCuotas, cajaDe, dinero, etiquetaNumero, fechaHora, mejorPromo, puntosCliente, siguienteNumero } from '../utils.js'
@@ -32,6 +32,7 @@ export default function Caja() {
   const promos = usePromos()
   const config = useConfig()
   const usuario = useUsuario()
+  const puedeSacar = usuario?.rol === 'admin' || usuario?.permisos?.sacarDinero !== false
   const miCaja = useCajaActual()
   const turnos = useTurnos()
   const [noAbrir, setNoAbrir] = useState(false)
@@ -39,9 +40,37 @@ export default function Caja() {
 
   const [buscar, setBuscar] = useState('')
   const [sug, setSug] = useState(-1) // sugerencia resaltada con las flechas
-  const [carrito, setCarrito] = useState([])
+  // Línea nueva del carrito para un producto/variante
+  const lineaNueva = (producto, variante) => ({
+    productoId: producto.id,
+    varianteId: variante.id,
+    codigo: variante.codigo || '',
+    nombre: producto.nombre,
+    categoria: producto.categoria,
+    condicion: producto.condicion || '',
+    garantiaDias: producto.garantiaDias || 0,
+    detalle: [variante.talla, variante.color].filter(Boolean).join(' '),
+    precio: producto.precio,
+    precioOriginal: producto.precio,
+    costo: producto.costo,
+    cantidad: 0,
+    max: variante.stock,
+    ...(producto.porImei ? { imeis: [] } : {}),
+  })
+
+  // si vienes de Cotizaciones, el carrito arranca con lo cotizado (y los IMEI que se eligieron)
+  const [cotizacion, setCotizacion] = useState(cotizacionPorCobrar)
+  const [carrito, setCarrito] = useState(() =>
+    (cotizacion?.items || []).flatMap((i) => {
+      const producto = productos.find((p) => p.id === i.productoId)
+      const variante = producto?.variantes.find((v) => v.id === i.varianteId)
+      if (!variante) return []
+      return [{ ...lineaNueva(producto, variante), precio: i.precio, cantidad: i.cantidad, ...(producto.porImei ? { imeis: cotizacion.imeis[variante.id] || [] } : {}) }]
+    }),
+  )
+  useEffect(() => void pedirCobro(null), [])
   const [seleccion, setSeleccion] = useState(null) // varianteId de la fila marcada
-  const [clienteId, setClienteId] = useState('')
+  const [clienteId, setClienteId] = useState(() => cotizacion?.clienteId || '')
   const [descuento, setDescuento] = useState('')
   const [tipoDesc, setTipoDesc] = useState('%')
   const [usarPuntos, setUsarPuntos] = useState('')
@@ -148,7 +177,7 @@ export default function Caja() {
         setDevAbierta(true)
       }
       // Ctrl G: sacar dinero de la caja (pago a proveedor u otro motivo)
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'g' && !cobrando && !recibo) {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'g' && puedeSacar && !cobrando && !recibo) {
         e.preventDefault()
         setSalidaAbierta(true)
       }
@@ -176,24 +205,6 @@ export default function Caja() {
 
   const imeisEnCarrito = (varianteId) => carrito.find((i) => i.varianteId === varianteId)?.imeis || []
   const disponiblesDe = (variante) => (variante.imeis || []).filter((m) => !imeisEnCarrito(variante.id).includes(m))
-
-  // Línea nueva del carrito para un producto/variante
-  const lineaNueva = (producto, variante) => ({
-    productoId: producto.id,
-    varianteId: variante.id,
-    codigo: variante.codigo || '',
-    nombre: producto.nombre,
-    categoria: producto.categoria,
-    condicion: producto.condicion || '',
-    garantiaDias: producto.garantiaDias || 0,
-    detalle: [variante.talla, variante.color].filter(Boolean).join(' '),
-    precio: producto.precio,
-    precioOriginal: producto.precio,
-    costo: producto.costo,
-    cantidad: 0,
-    max: variante.stock,
-    ...(producto.porImei ? { imeis: [] } : {}),
-  })
 
   // Equipos controlados por IMEI: se agregan las unidades elegidas a la línea de esa variante
   function agregarImeis(producto, variante, imeis) {
@@ -266,6 +277,7 @@ export default function Caja() {
     if (carrito.length === 0) return
     if (!confirm('¿Cancelar esta venta? Se vacía la lista.')) return
     setCarrito([])
+    setCotizacion(null)
     setDescuento('')
     setUsarPuntos('')
     setClienteId('')
@@ -345,19 +357,8 @@ export default function Caja() {
   useLector(procesarCodigo, !cobrando && !recibo && !elegir && !catalogo && !cupoAbierto && !sueldoAbierto && !devAbierta && !salidaAbierta && vista === 'vender')
 
   function confirmarVenta(pagos, cambio, clienteVenta, credito, extra) {
-    if (clienteVenta?.nuevo) {
-      guardarCliente({
-        id: clienteVenta.id,
-        nombre: clienteVenta.nombre,
-        telefono: clienteVenta.telefono,
-        cedula: clienteVenta.cedula || '',
-        autorizacion: clienteVenta.autorizacion,
-      })
-    } else if (clienteVenta) {
-      // si al cobrar se escribió la cédula de un cliente que no la tenía, se guarda en su ficha
-      const existente = clientes.find((c) => c.id === clienteVenta.id)
-      if (existente && existente.cedula !== clienteVenta.cedula) guardarCliente({ ...existente, cedula: clienteVenta.cedula })
-    }
+    // crea el cliente o actualiza su ficha con lo que se escribió al cobrar
+    if (clienteVenta) guardarCliente(clienteVenta)
     const plan = credito ? armarCuotas(credito.financiado, credito.plazo, credito.tasa, credito.primeraFecha, credito.frecuencia) : null
     const venta = registrarVenta({
       items: carrito.map(({ max, ...resto }) => resto),
@@ -372,13 +373,21 @@ export default function Caja() {
       ...(clienteVenta ? { clienteId: clienteVenta.id } : {}),
       clienteNombre: clienteVenta?.nombre || extra.clienteNombre,
       clienteCedula: extra.clienteCedula,
+      clienteTelefono: extra.clienteTelefono,
+      clienteCorreo: extra.clienteCorreo,
+      ...(extra.facturaElectronica ? { facturaElectronica: extra.facturaElectronica } : {}),
       ...(plan
         ? { credito: { plazo: credito.plazo, tasa: credito.tasa, cuotaValor: plan.cuotaValor, totalCredito: plan.totalCredito, cuotaInicial: credito.cuotaInicial, primeraFecha: credito.primeraFecha, frecuencia: credito.frecuencia || 'mensual' } }
         : {}),
       ...(extra.financieraNombre ? { financieraNombre: extra.financieraNombre } : {}),
+      ...(extra.retoma ? { retoma: extra.retoma } : {}),
       vendedorId: usuario?.id,
       vendedorNombre: usuario?.nombre,
     })
+    // el equipo recibido en retoma queda en el inventario, listo para vender
+    if (extra.retoma) recibirRetoma(extra.retoma)
+    if (cotizacion && venta.items.some((i) => cotizacion.items.some((c) => c.varianteId === i.varianteId))) marcarCotizacionVendida(cotizacion.id, venta.id)
+    setCotizacion(null)
     if (plan) {
       registrarCredito(venta, {
         clienteId: clienteVenta.id,
@@ -429,8 +438,43 @@ export default function Caja() {
 
       {vista === 'vender' && (
         <div className="ticket-pos">
+          <div className="caja-cab">
+            <div className="caja-cliente">
+              <select
+                value={clienteId}
+                onChange={(e) => {
+                  setClienteId(e.target.value)
+                  setUsarPuntos('')
+                }}
+                aria-label="Cliente"
+              >
+                <option value="">CONSUMIDOR FINAL</option>
+                {clientes.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.nombre}
+                  </option>
+                ))}
+              </select>
+              <div>
+                <small>Puntos</small>
+                <b>{puntosDisponibles}</b>
+              </div>
+              <div>
+                <small>No.</small>
+                <b>{etiquetaTicket}</b>
+              </div>
+            </div>
+            <div className="caja-nombre">
+              <strong>{config.negocio}</strong>
+              <span>{new Date().toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' })}</span>
+            </div>
+            <div className="caja-numero">
+              <small>Caja</small>
+              {miCaja.replace(/^caja\s*/i, '') || miCaja}
+            </div>
+          </div>
+
           <div className="ticket-busca">
-            <div className="ticket-num">Ticket {etiquetaTicket}</div>
             <div className="busca-caja">
               <label className="buscar">
                 <Icono nombre="buscar" tam={18} />
@@ -477,43 +521,10 @@ export default function Caja() {
                 </div>
               )}
             </div>
-            <button className="btn" onClick={() => setCatalogo(true)}>
-              Catálogo (F3)
-            </button>
-            <button className="btn" onClick={() => setCupoAbierto(true)}>
-              Cupo (Ctrl +)
-            </button>
-            <button className="btn" onClick={() => setDevAbierta(true)}>
-              Devolución (Ctrl L)
-            </button>
-            <button className="btn" onClick={() => setSalidaAbierta(true)}>
-              Sacar dinero (Ctrl G)
-            </button>
-            {usuario?.rol === 'admin' && (
-              <button className="btn" onClick={() => setSueldoAbierto(true)}>
-                Pagar sueldo (Ctrl M)
-              </button>
-            )}
-            <label className="cliente-caja en-linea">
-              <select
-                value={clienteId}
-                onChange={(e) => {
-                  setClienteId(e.target.value)
-                  setUsarPuntos('')
-                }}
-                aria-label="Cliente"
-              >
-                <option value="">Cliente: venta al público</option>
-                {clientes.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.nombre}
-                  </option>
-                ))}
-              </select>
-            </label>
           </div>
 
           <div className="ticket-tabla">
+            <img className="caja-marca" src="./logo-portada.png" alt="" />
             <table className="tabla-venta">
               <thead>
                 <tr>
@@ -576,73 +587,66 @@ export default function Caja() {
             )}
           </div>
 
-          <div className="ticket-pie">
-            <div className="pie-izq">
-              <div className="descuento">
-                <span>Descuento</span>
-                <input type="number" min="0" value={descuento} onChange={(e) => setDescuento(e.target.value)} placeholder="0" />
-                <select value={tipoDesc} onChange={(e) => setTipoDesc(e.target.value)}>
-                  <option value="%">%</option>
-                  <option value="$">$</option>
-                </select>
-              </div>
-              {exigePin && (
-                <div className="aviso-legal" style={{ margin: '6px 0' }}>
-                  Descuento sobre el límite ({descuentoMaximo(usuario)}%).{' '}
-                  <button className="enlace" onClick={() => setPidePin(true)}>
-                    Autorizar con PIN del administrador
-                  </button>
-                </div>
-              )}
-              {cliente && puntosDisponibles > 0 && (
-                <div className="descuento">
-                  <span>Usar puntos ({puntosDisponibles})</span>
-                  <input type="number" min="0" value={usarPuntos} onChange={(e) => setUsarPuntos(e.target.value)} placeholder="0" />
-                  <span className="gris">= {dinero(puntosUsados * config.valorPunto)}</span>
-                </div>
-              )}
-              <div className="lineas">
-                <div>
-                  Subtotal <strong>{dinero(subtotal)}</strong>
-                </div>
-                {descPromo > 0 && (
-                  <div>
-                    Promociones <strong>− {dinero(descPromo)}</strong>
-                  </div>
-                )}
-                {descManual > 0 && (
-                  <div>
-                    Descuento <strong>− {dinero(descManual)}</strong>
-                  </div>
-                )}
-                {descPuntos > 0 && (
-                  <div>
-                    Puntos <strong>− {dinero(descPuntos)}</strong>
-                  </div>
-                )}
-              </div>
-              <small className="gris">F3 catálogo · F9 cobrar · Supr quita el artículo marcado</small>
-              <div className="acciones-venta">
-                <button className="btn" disabled={!seleccion} onClick={() => seleccion && quitarLinea(seleccion)}>
-                  Quitar artículo (Supr)
-                </button>
-                <button className="btn" disabled={carrito.length === 0} onClick={cancelarVenta}>
-                  Cancelar venta
-                </button>
-              </div>
-            </div>
-
-            <div className="pie-der">
-              <div className="total-gigante">
-                <small>
-                  {articulos} {articulos === 1 ? 'artículo' : 'artículos'} · TOTAL
-                </small>
-                <strong>{dinero(total)}</strong>
-              </div>
-              <button className="btn oscuro btn-cobrar" disabled={carrito.length === 0} onClick={() => setCobrando(true)}>
-                Cobrar (F9)
+          <div className="caja-datos">
+            <span>
+              Ítems <b>{lineas.length}</b>
+            </span>
+            <span>
+              Unidades <b>{articulos}</b>
+            </span>
+            <label>
+              Descuento
+              <input type="number" min="0" value={descuento} onChange={(e) => setDescuento(e.target.value)} placeholder="0" />
+              <select value={tipoDesc} onChange={(e) => setTipoDesc(e.target.value)} aria-label="Tipo de descuento">
+                <option value="%">%</option>
+                <option value="$">$</option>
+              </select>
+            </label>
+            {cliente && puntosDisponibles > 0 && (
+              <label>
+                Usar puntos
+                <input type="number" min="0" value={usarPuntos} onChange={(e) => setUsarPuntos(e.target.value)} placeholder="0" />
+              </label>
+            )}
+            {descuentoTotal > 0 && (
+              <span>
+                Subtotal <b>{dinero(subtotal)}</b> · rebaja <b>− {dinero(descuentoTotal)}</b>
+              </span>
+            )}
+            {exigePin && (
+              <button type="button" className="enlace" onClick={() => setPidePin(true)}>
+                Descuento sobre el {descuentoMaximo(usuario)}%: autorizar con PIN
               </button>
-            </div>
+            )}
+            <span className="atiende">
+              Atiende: <b>{usuario?.nombre}</b>
+            </span>
+          </div>
+
+          <div className="caja-total">
+            <span>Total</span>
+            <strong>{dinero(total)}</strong>
+          </div>
+
+          <div className="caja-teclas">
+            {[
+              ['F3', 'Catálogo', () => setCatalogo(true)],
+              ['Ctrl +', 'Cupo', () => setCupoAbierto(true)],
+              ['Ctrl L', 'Devolución', () => setDevAbierta(true)],
+              ...(puedeSacar ? [['Ctrl G', 'Sacar dinero', () => setSalidaAbierta(true)]] : []),
+              ...(usuario?.rol === 'admin' ? [['Ctrl M', 'Pagar sueldo', () => setSueldoAbierto(true)]] : []),
+              ['Supr', 'Quitar', () => seleccion && quitarLinea(seleccion), !seleccion],
+              ['', 'Cancelar venta', cancelarVenta, carrito.length === 0],
+            ].map(([tecla, texto, accion, apagada]) => (
+              <button type="button" key={texto} disabled={apagada} onClick={accion}>
+                <kbd>{tecla || '—'}</kbd>
+                {texto}
+              </button>
+            ))}
+            <button type="button" className="cobrar" disabled={carrito.length === 0} onClick={() => setCobrando(true)}>
+              <kbd>F9</kbd>
+              Cobrar
+            </button>
           </div>
         </div>
       )}

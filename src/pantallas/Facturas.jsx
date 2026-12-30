@@ -2,14 +2,16 @@ import { useState } from 'react'
 import Icono from '../componentes/Iconos.jsx'
 import Recibo from '../componentes/Recibo.jsx'
 import { useFacturas, useVentas, borrarFactura, restaurarFactura } from '../almacen.js'
+import { useUsuario } from '../auth.js'
 import { dinero, etiquetaVenta, fechaHora } from '../utils.js'
 
 // Historial de todas las facturas guardadas: buscar, ver, descargar y recuperar las borradas
 export default function Facturas() {
   const todas = useFacturas()
+  const esAdmin = useUsuario()?.rol === 'admin'
   const [buscar, setBuscar] = useState('')
   const ventas = useVentas()
-  const [vista, setVista] = useState('recibos') // 'recibos' (se guardan solos), 'fotos' o 'papelera'
+  const [vista, setVista] = useState('recibos') // 'recibos' (se guardan solos), 'electronica', 'fotos' o 'papelera'
   const papelera = vista === 'papelera'
   const [recibo, setRecibo] = useState(null)
   const [grande, setGrande] = useState(null)
@@ -38,6 +40,9 @@ export default function Facturas() {
           <button className={vista === 'recibos' ? 'activo' : ''} onClick={() => setVista('recibos')}>
             Recibos de venta
           </button>
+          <button className={vista === 'electronica' ? 'activo' : ''} onClick={() => setVista('electronica')}>
+            Factura electrónica
+          </button>
           <button className={vista === 'fotos' ? 'activo' : ''} onClick={() => setVista('fotos')}>
             Fotos de facturas
           </button>
@@ -54,7 +59,12 @@ export default function Facturas() {
             <input placeholder="Buscar por ticket, cliente, cédula, vendedor, producto o IMEI" value={buscar} onChange={(e) => setBuscar(e.target.value)} />
           </label>
         </div>
-        {vista === 'recibos' ? (
+        {vista === 'electronica' ? (
+          <div className="vacio">
+            <strong>En proceso de desarrollo</strong>
+            <p className="gris">La factura electrónica estará disponible más adelante.</p>
+          </div>
+        ) : vista === 'recibos' ? (
           recibos.length === 0 ? (
             <div className="vacio">No hay recibos.</div>
           ) : (
@@ -133,7 +143,7 @@ export default function Facturas() {
                       <button className="enlace" style={{ marginLeft: 10 }} onClick={() => restaurarFactura(f.id)}>
                         Recuperar
                       </button>
-                    ) : (
+                    ) : esAdmin && (
                       <button className="enlace peligro" onClick={() => confirm('¿Mandar esta factura a la papelera?') && borrarFactura(f.id)}>
                         Borrar
                       </button>

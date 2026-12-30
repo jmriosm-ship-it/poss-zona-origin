@@ -1,20 +1,24 @@
 import { useEffect, useState } from 'react'
 import Icono from './componentes/Iconos.jsx'
 import Acceso from './componentes/Acceso.jsx'
-import MenuModulos from './componentes/MenuModulos.jsx'
+import MenuModulos, { Menu } from './componentes/MenuModulos.jsx'
+import Proveedores from './pantallas/Proveedores.jsx'
+import Mercancia from './pantallas/Mercancia.jsx'
+import Separados from './pantallas/Separados.jsx'
+import Garantias from './pantallas/Garantias.jsx'
+import Cotizaciones from './pantallas/Cotizaciones.jsx'
+import Tesoreria from './pantallas/Tesoreria.jsx'
+import { TITULOS } from './menu.js'
 import Inicio from './pantallas/Inicio.jsx'
-import Resumen from './pantallas/Resumen.jsx'
+import Informes from './pantallas/Informes.jsx'
 import Caja from './pantallas/Caja.jsx'
 import Inventario from './pantallas/Inventario.jsx'
-import Ventas from './pantallas/Ventas.jsx'
 import Movimientos from './pantallas/Movimientos.jsx'
 import Compras from './pantallas/Compras.jsx'
-import Deudas from './pantallas/Deudas.jsx'
 import Clientes from './pantallas/Clientes.jsx'
-import Ganancias from './pantallas/Ganancias.jsx'
 import Trabajadores from './pantallas/Trabajadores.jsx'
-import Facturas from './pantallas/Facturas.jsx'
-import Configuracion from './pantallas/Configuracion.jsx'
+import { Basicos, Mantenimiento } from './pantallas/Configuracion.jsx'
+import Empresa from './pantallas/Empresa.jsx'
 import AccesoNube from './componentes/AccesoNube.jsx'
 import AceptarLegal from './componentes/AceptarLegal.jsx'
 import { VERSION_LEGAL } from './legal.js'
@@ -57,38 +61,32 @@ function Espera({ titulo, detalle, children }) {
   )
 }
 
-const MENU = [
-  { id: 'inicio', texto: 'Inicio' },
-  { id: 'caja', texto: 'Caja' },
-  { id: 'resumen', texto: 'Resumen' },
-  { id: 'inventario', texto: 'Inventario' },
-  { id: 'ventas', texto: 'Ventas' },
-  { id: 'movimientos', texto: 'Movimientos' },
-  { id: 'compras', texto: 'Compras' },
-  { id: 'deudas', texto: 'Deudas' },
-  { id: 'clientes', texto: 'Clientes' },
-  { id: 'ganancias', texto: 'Ganancias' },
-  { id: 'trabajadores', texto: 'Trabajadores' },
-  { id: 'facturas', texto: 'Facturas' },
-]
-
 const PANTALLAS = {
   inicio: Inicio,
-  resumen: Resumen,
+  resumen: Informes,
   caja: Caja,
   inventario: Inventario,
-  ventas: Ventas,
+  ventas: Informes,
   movimientos: Movimientos,
   compras: Compras,
-  deudas: Deudas,
+  deudas: Tesoreria,
   clientes: Clientes,
-  ganancias: Ganancias,
+  ganancias: Informes,
   trabajadores: Trabajadores,
-  facturas: Facturas,
-  configuracion: Configuracion,
+  facturas: Informes,
+  proveedores: Proveedores,
+  mercancia: Mercancia,
+  separados: Separados,
+  garantias: Garantias,
+  cotizaciones: Cotizaciones,
+  tesoreria: Tesoreria,
+  empresa: Empresa,
+  basicos: Basicos,
+  mantenimiento: Mantenimiento,
 }
 
-const TITULOS = { ...Object.fromEntries(MENU.map((m) => [m.id, m.texto])), configuracion: 'Configuración' }
+// pantallas de trabajo que ya tienen el diseño oscuro
+const OSCURAS = ['cotizaciones', 'separados', 'garantias', 'inventario', 'compras', 'clientes', 'proveedores', 'trabajadores', 'mercancia', 'resumen', 'ventas', 'ganancias', 'facturas', 'empresa', 'tesoreria', 'deudas', 'movimientos']
 
 export default function App() {
   const usuario = useUsuario()
@@ -164,46 +162,15 @@ export default function App() {
   const hoy = new Date().toLocaleDateString('es-CO', { day: 'numeric', month: 'short', year: 'numeric' })
 
   return (
-    <div className={'app' + (actual === 'inicio' ? '' : ' sin-lateral')}>
-      {actual === 'inicio' && (
-      <aside className="lateral">
-        <div className="lateral-logo" role="button" tabIndex={0} onClick={() => irA('inicio')} onKeyDown={(e) => e.key === 'Enter' && irA('inicio')}>
-          <img src="./logo.png" alt={config.negocio} />
-          <small>Punto de venta</small>
-        </div>
-
-        <div className="lateral-pie">
-          <div className="local">
-            <small>Local activo</small>
-            <strong>{config.negocio} · Principal</strong>
+    <div className={'app' + (actual === 'caja' ? ' sin-lateral' : '') + (actual === 'inicio' ? ' en-inicio' : '') + (OSCURAS.includes(actual) ? ' oscura' : '')}>
+      {actual !== 'caja' && (
+        <aside className="lateral">
+          <div className="lateral-logo" role="button" tabIndex={0} onClick={() => irA('inicio')} onKeyDown={(e) => e.key === 'Enter' && irA('inicio')}>
+            <img src="./logo.png" alt={config.negocio} />
+            <strong>{config.negocio}</strong>
           </div>
-          {!admin && (
-            <>
-              <button className="configuracion" onClick={() => abrirVisor('ayuda')}>
-                <Icono nombre="alerta" /> Guía de uso
-              </button>
-              <button className="configuracion" onClick={() => abrirVisor('legal', 'privacidad')}>
-                <Icono nombre="flecha" /> Legal y privacidad
-              </button>
-            </>
-          )}
-          {admin && (
-            <button className={'configuracion' + (actual === 'configuracion' ? ' activo' : '')} onClick={() => irA('configuracion')}>
-              <Icono nombre="ajustes" /> Configuración
-            </button>
-          )}
-          <div className="usuario">
-            <span className="avatar">{usuario.nombre.slice(0, 2).toUpperCase()}</span>
-            <div>
-              {usuario.nombre}
-              <small>{nombreRol(usuario.rol)}</small>
-            </div>
-            <button aria-label="Cerrar sesión" title="Cerrar sesión" onClick={cerrarSesion}>
-              <Icono nombre="salir" tam={18} />
-            </button>
-          </div>
-        </div>
-      </aside>
+          <Menu usuario={usuario} actual={actual} nombreCaja={cajaActual} irA={irA} onSalir={cerrarSesion} />
+        </aside>
       )}
 
       {menuAbierto && (
@@ -222,7 +189,7 @@ export default function App() {
 
       <div className="principal">
         <header className="barra">
-          {actual !== 'inicio' && (
+          {actual === 'caja' && (
             <button className="hamburguesa" aria-label="Abrir menú" title="Menú" onClick={() => setMenuAbierto(true)}>
               <Icono nombre="menu" tam={22} />
             </button>
@@ -231,7 +198,7 @@ export default function App() {
             Administración &nbsp;›&nbsp; <b>{tituloActual}</b>
           </span>
           <div className="barra-der">
-            {actual !== 'inicio' && (
+            {actual === 'caja' && (
               <button className="btn oscuro chico" onClick={() => irA('inicio')}>
                 ← Volver al inicio
               </button>
@@ -249,6 +216,7 @@ export default function App() {
 
         <main className={'contenido' + (actual === 'caja' ? ' ajustada' : '')}>
           <Pantalla
+            actual={actual}
             irA={irA}
             categoria={categoriaCaja}
             onCategoria={setCategoriaCaja}

@@ -2,6 +2,7 @@ import { imprimir } from '../impresion.js'
 import { useMemo, useState } from 'react'
 import Icono from '../componentes/Iconos.jsx'
 import DetalleVenta from '../componentes/DetalleVenta.jsx'
+import Ventana from '../componentes/Ventana.jsx'
 import FiltroFechas, { rangoDe } from '../componentes/FiltroFechas.jsx'
 import { TicketCierre } from '../componentes/CierreCaja.jsx'
 import { useVentas, useCompras, useAbonos, useCreditos, useGastos, useMovimientos, useClientes, useTurnos, useFinanciera } from '../almacen.js'
@@ -11,7 +12,7 @@ import { aFechaISO, dinero, enRango, fechaHora } from '../utils.js'
 const PASO = 150
 
 // Historial de movimientos: todo lo que ha pasado, con filtros por fecha, tipo y búsqueda
-export default function Movimientos() {
+export default function Movimientos({ irA }) {
   const ventas = useVentas()
   const compras = useCompras()
   const abonos = useAbonos()
@@ -56,37 +57,42 @@ export default function Movimientos() {
   }
 
   return (
-    <>
-      <div className="cabecera">
-        <div>
-          <p className="kicker">Todo lo que ha pasado</p>
-          <h1 className="titulo">Movimientos</h1>
+    <Ventana
+      clase="blanca flotante movimientos"
+      titulo="Consultar movimientos"
+      onCerrar={() => irA('inicio')}
+      pie={
+        <>
+          <button className="btn" onClick={() => imprimir()} disabled={lista.length === 0}>
+            Imprimir
+          </button>
+          <button className="btn ventana-ultimo" onClick={() => irA('inicio')}>
+            Cerrar
+          </button>
+        </>
+      }
+    >
+      <div className="entrada">
+        <div className="filtros sin-imprimir" style={{ flexWrap: 'wrap' }}>
+          <FiltroFechas periodo={periodo} onPeriodo={cambiar(setPeriodo)} desde={desde} hasta={hasta} onDesde={cambiar(setDesde)} onHasta={cambiar(setHasta)} />
+        </div>
+        <label className="buscar sin-imprimir">
+          <Icono nombre="buscar" tam={18} />
+          <input placeholder="Buscar por número de venta, cliente, proveedor, vendedor, producto…" value={buscar} onChange={(e) => cambiar(setBuscar)(e.target.value)} />
+        </label>
+        <div className="ventana-pestanas sin-imprimir">
+          {GRUPOS.map(([k, t]) => (
+            <button key={k} className={grupo === k ? 'activo' : ''} onClick={() => cambiar(setGrupo)(k)}>
+              {t} <b>{cuenta(k)}</b>
+            </button>
+          ))}
+        </div>
+
+        {/* con un detalle o un cierre abierto, lo que se imprime es ese ticket y no la lista */}
+        <div className={'informe-hoja' + (verVenta || verTurno ? '' : ' imprimible')}>
           <p className="subtitulo">
             {delPeriodo.length} movimientos · ventas del período: {dinero(vendido)}
           </p>
-        </div>
-      </div>
-
-      <div className="filtros" style={{ flexWrap: 'wrap' }}>
-        <FiltroFechas periodo={periodo} onPeriodo={cambiar(setPeriodo)} desde={desde} hasta={hasta} onDesde={cambiar(setDesde)} onHasta={cambiar(setHasta)} />
-      </div>
-
-      <div className="cat-barra">
-        {GRUPOS.map(([k, t]) => (
-          <button key={k} className={grupo === k ? 'activo' : ''} onClick={() => cambiar(setGrupo)(k)}>
-            {t} <b>{cuenta(k)}</b>
-          </button>
-        ))}
-      </div>
-
-      <div className="panel">
-        <div className="filtros">
-          <label className="buscar" style={{ flex: 1 }}>
-            <Icono nombre="buscar" tam={18} />
-            <input placeholder="Buscar por número de venta, cliente, proveedor, vendedor, producto…" value={buscar} onChange={(e) => cambiar(setBuscar)(e.target.value)} />
-          </label>
-        </div>
-
         {lista.length === 0 ? (
           <div className="vacio">{todos.length === 0 ? 'Todavía no hay movimientos.' : 'No hay movimientos con estos filtros.'}</div>
         ) : (
@@ -140,6 +146,7 @@ export default function Movimientos() {
             )}
           </>
         )}
+        </div>
       </div>
 
       {verVenta && <DetalleVenta ventaId={verVenta} onCerrar={() => setVerVenta(null)} />}
@@ -158,6 +165,6 @@ export default function Movimientos() {
           </div>
         </div>
       )}
-    </>
+    </Ventana>
   )
 }

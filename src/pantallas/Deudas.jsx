@@ -56,14 +56,16 @@ function Abono({ titulo, saldo, sugerido, onConfirmar, onCerrar }) {
   )
 }
 
-export default function Deudas() {
+// modo: 'cobrar' muestra lo que te deben; 'pagar', lo que debes (son dos pestañas de Tesorería)
+export default function Deudas({ modo = 'cobrar' }) {
   const clientes = useClientes()
   const ventas = useVentas()
   const abonos = useAbonos()
   const compras = useCompras()
   const creditos = useCreditos()
   const [verCredito, setVerCredito] = useState(null)
-  const [tab, setTab] = useState('cobrar')
+  const [elegida, setTab] = useState('cobrar')
+  const tab = modo === 'pagar' ? 'pagar' : elegida
   const [abonando, setAbonando] = useState(null)
   const [nuevo, setNuevo] = useState(false)
   const [form, setForm] = useState({ nombre: '', telefono: '', autoriza: false })
@@ -120,19 +122,22 @@ export default function Deudas() {
           <p className="kicker">Quién te debe y a quién le debes</p>
           <h1 className="titulo">Deudas</h1>
           <p className="subtitulo">
-            Por cobrar {dinero(totalCobrar)}{totalMora > 0 ? ` (en mora ${dinero(totalMora)})` : ''} · Por pagar {dinero(totalPagar)}
+            {modo === 'pagar' ? `Por pagar ${dinero(totalPagar)}` : `Por cobrar ${dinero(totalCobrar)}${totalMora > 0 ? ` (en mora ${dinero(totalMora)})` : ''}`}
           </p>
         </div>
         <div className="cabecera-acciones">
-          <button className="btn" onClick={() => setNuevo(true)}>
-            <Icono nombre="mas" tam={18} /> Nuevo cliente
-          </button>
+          {modo === 'cobrar' && (
+            <button className="btn" onClick={() => setNuevo(true)}>
+              <Icono nombre="mas" tam={18} /> Nuevo cliente
+            </button>
+          )}
         </div>
       </div>
 
-      <AvisosCuotas />
+      {modo === 'cobrar' && <AvisosCuotas />}
 
       <div className="panel">
+        {modo === 'cobrar' && (
         <div className="filtros">
           <div className="segmentos">
             <button className={tab === 'cobrar' ? 'activo' : ''} onClick={() => setTab('cobrar')}>
@@ -144,11 +149,9 @@ export default function Deudas() {
             <button className={tab === 'financiera' ? 'activo' : ''} onClick={() => setTab('financiera')}>
               Financiera
             </button>
-            <button className={tab === 'pagar' ? 'activo' : ''} onClick={() => setTab('pagar')}>
-              Por pagar ({porPagar.length})
-            </button>
           </div>
         </div>
+        )}
 
         {tab === 'cobrar' &&
           (deudores.length === 0 ? (

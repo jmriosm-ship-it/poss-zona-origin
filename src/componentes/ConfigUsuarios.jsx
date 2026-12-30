@@ -4,41 +4,58 @@ import { useUsuario, hashPin, nombreRol } from '../auth.js'
 import { nuevoId } from '../utils.js'
 
 const PANTALLAS_EXTRA = [
-  ['clientes', 'Clientes'],
-  ['ventas', 'Ventas (solo las suyas)'],
-  ['deudas', 'Deudas'],
+  ['proveedores', 'Proveedores', 'Ver y editar proveedores'],
+  ['mercancia', 'Entradas y salidas', 'Mover mercancía sin venta'],
+  ['tesoreria', 'Tesorería', 'Cajas y saldos'],
+  ['clientes', 'Clientes', 'Lista de clientes'],
+  ['ventas', 'Ventas', 'Solo las suyas'],
+  ['deudas', 'Deudas', 'Cobrar y pagar'],
+  ['compras', 'Entrada de mercancía', 'Registrar pedidos (ve los costos de la compra)'],
+  ['facturas', 'Facturas', 'Ver y reimprimir recibos'],
 ]
+const DESCUENTOS = [0, 5, 10, 20, 100]
+
+function Interruptor({ titulo, detalle, activo, onCambiar }) {
+  return (
+    <label className="permiso">
+      <span>
+        {titulo}
+        <small>{detalle}</small>
+      </span>
+      <input type="checkbox" role="switch" checked={activo} onChange={(e) => onCambiar(e.target.checked)} />
+    </label>
+  )
+}
 
 // Permisos extra de un trabajador
 function Permisos({ u }) {
   const p = u.permisos || {}
   const poner = (cambio) => guardarUsuario({ ...u, permisos: { ...p, ...cambio } })
   const pantallas = p.pantallas || []
+  const descuento = p.descuentoMax ?? 100
   return (
-    <div className="campos" style={{ padding: '6px 0' }}>
-      <div className="ancho">
-        <small className="gris">Además de Caja e Inventario, puede ver:</small>
-        <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', marginTop: 4 }}>
-          {PANTALLAS_EXTRA.map(([k, t]) => (
-            <label key={k} className="casilla-acepto">
-              <input type="checkbox" checked={pantallas.includes(k)} onChange={(e) => poner({ pantallas: e.target.checked ? [...pantallas, k] : pantallas.filter((x) => x !== k) })} />
-              <span>{t}</span>
-            </label>
-          ))}
-          <label className="casilla-acepto">
-            <input type="checkbox" checked={p.editarProductos !== false} onChange={(e) => poner({ editarProductos: e.target.checked })} />
-            <span>Puede crear y editar productos (sin ver costos)</span>
-          </label>
-          <label className="casilla-acepto">
-            <input type="checkbox" checked={Boolean(p.anular)} onChange={(e) => poner({ anular: e.target.checked })} />
-            <span>Puede anular ventas y hacer devoluciones</span>
-          </label>
-        </div>
+    <div className="permisos">
+      <h4>Puede ver (además de Caja e Inventario)</h4>
+      <div className="permisos-lista">
+        {PANTALLAS_EXTRA.map(([k, t, d]) => (
+          <Interruptor key={k} titulo={t} detalle={d} activo={pantallas.includes(k)} onCambiar={(si) => poner({ pantallas: si ? [...pantallas, k] : pantallas.filter((x) => x !== k) })} />
+        ))}
       </div>
-      <label>
-        <span>Descuento máximo sin PIN (%) · 100 = sin límite</span>
-        <input type="number" min="0" max="100" value={p.descuentoMax ?? 100} onChange={(e) => poner({ descuentoMax: Math.min(100, Math.max(0, Number(e.target.value) || 0)) })} style={{ width: 90 }} />
-      </label>
+      <h4>Puede hacer</h4>
+      <div className="permisos-lista">
+        <Interruptor titulo="Crear y editar productos" detalle="Sin ver costos" activo={p.editarProductos !== false} onCambiar={(si) => poner({ editarProductos: si })} />
+        <Interruptor titulo="Sacar dinero de la caja" detalle="Pagos a proveedor y otros gastos (Ctrl G)" activo={p.sacarDinero !== false} onCambiar={(si) => poner({ sacarDinero: si })} />
+        <Interruptor titulo="Cancelar planes separe" detalle="Puede devolver plata al cliente" activo={Boolean(p.cancelarSepare)} onCambiar={(si) => poner({ cancelarSepare: si })} />
+        <Interruptor titulo="Anular y devolver" detalle="Ventas ya hechas" activo={Boolean(p.anular)} onCambiar={(si) => poner({ anular: si })} />
+      </div>
+      <h4>Descuento máximo sin PIN</h4>
+      <div className="permisos-desc">
+        {(DESCUENTOS.includes(descuento) ? DESCUENTOS : [...DESCUENTOS, descuento].sort((x, y) => x - y)).map((n) => (
+          <button type="button" key={n} className={descuento === n ? 'activo' : ''} onClick={() => poner({ descuentoMax: n })}>
+            {n === 100 ? 'Sin límite' : n + '%'}
+          </button>
+        ))}
+      </div>
     </div>
   )
 }
@@ -83,14 +100,14 @@ export default function ConfigUsuarios() {
       <div className="panel-cabeza">
         <div>
           <h2>Usuarios</h2>
-          <p className="sub">El trabajador solo ve la Caja y el Inventario (sin costos y sin poder editarlo). El administrador ve todo.</p>
+          <p className="sub">El trabajador ve Caja, Productos, Cotizaciones, Plan separe y Garantías, sin costos; en «Permisos» le das más. El administrador ve todo.</p>
         </div>
       </div>
 
       <form className="inline-form" onSubmit={crear}>
         <input placeholder="Nombre" value={f.nombre} onChange={(e) => setF({ ...f, nombre: e.target.value })} />
         <select value={f.rol} onChange={(e) => setF({ ...f, rol: e.target.value })}>
-          <option value="vendedor">Trabajador (solo Caja e Inventario)</option>
+          <option value="vendedor">Trabajador</option>
           <option value="admin">Administrador</option>
         </select>
         <input type="password" inputMode="numeric" placeholder="PIN (4 a 6 números)" value={f.pin} onChange={(e) => setF({ ...f, pin: soloNumeros(e.target.value) })} />

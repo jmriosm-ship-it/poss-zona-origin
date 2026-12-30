@@ -3,6 +3,7 @@ import { useUsuarios, guardarUsuario } from '../almacen.js'
 import { hashPin, iniciarSesion } from '../auth.js'
 import { nuevoId } from '../utils.js'
 import { abrirVisor } from '../visor.js'
+import LogoAnimado from './LogoAnimado.jsx'
 
 // Pantalla de entrada: primero se elige si se entra como Administrador o como Trabajador, y luego el PIN.
 // La primera vez se crea el administrador.
@@ -55,9 +56,12 @@ export default function Acceso() {
   }
 
   return (
-    <div className="acceso">
+    <div className="acceso jm">
       <div className="acceso-caja">
-        <img src="./logo.png" alt="Zona Originals" />
+        <p className="jm-marca">
+          <b>JM</b> SOFTWARE
+        </p>
+        <LogoAnimado />
         <p className="acceso-sub">Punto de venta</p>
 
         {usuarios.length === 0 ? (
@@ -82,14 +86,14 @@ export default function Acceso() {
               </button>
               <button className="acceso-rol" onClick={() => elegirRol('trabajador')}>
                 <strong>Trabajador</strong>
-                <small>Solo la Caja y el Inventario</small>
+                <small>Caja, productos, cotizaciones, separe y garantías</small>
               </button>
             </div>
           </div>
         ) : lista.length === 0 ? (
           <div>
             <h2>Trabajador</h2>
-            <p className="gris">Todavía no hay trabajadores creados. Pídele al administrador que los cree en Configuración → Usuarios.</p>
+            <p className="gris">Todavía no hay trabajadores creados. Pídele al administrador que los cree en Empresa → Usuarios.</p>
             <button className="btn" style={{ width: '100%', justifyContent: 'center', marginTop: 12 }} onClick={volver}>
               ← Volver
             </button>

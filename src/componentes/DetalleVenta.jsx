@@ -135,7 +135,7 @@ export default function DetalleVenta({ ventaId, onCerrar, autorizado = false }) 
             Total cobrado <strong>{dinero(venta.total)}</strong>
           </div>
           <div>
-            Pagó con <strong>{venta.pagos.map((p) => `${p.medio} ${dinero(p.valor)}`).join(' · ')}</strong>
+            Pagó con <strong>{venta.pagos.map((p) => `${p.medio}${p.banco ? ' ' + p.banco : ''} ${dinero(p.valor)}`).join(' · ')}</strong>
           </div>
           {devuelto(venta) > 0 && (
             <div>

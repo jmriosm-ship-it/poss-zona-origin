@@ -1,10 +1,13 @@
 import { useState } from 'react'
-import { useProductos } from '../almacen.js'
+import { useUsuario } from '../auth.js'
+import FormProducto from './FormProducto.jsx'
+import { useProductos, useProveedores, guardarProducto } from '../almacen.js'
 import { dinero, imeiConDigitoValido, normalizarSerial, pagadoCompra, serialValido } from '../utils.js'
 
 // Ventana para registrar una compra de mercancía
 export default function FormCompra({ compra, onGuardar, onCerrar }) {
   const productos = useProductos()
+  const proveedores = useProveedores()
   const editando = Boolean(compra) // si viene una compra, se edita en vez de registrar una nueva
   const [proveedor, setProveedor] = useState(compra?.proveedor || '')
   const [items, setItems] = useState(compra?.items || [])
@@ -12,8 +15,11 @@ export default function FormCompra({ compra, onGuardar, onCerrar }) {
   const [imeis, setImeis] = useState([]) // equipos que llegaron (si el producto se controla por IMEI)
   const [imeiTexto, setImeiTexto] = useState('')
   const [pagado, setPagado] = useState('')
-  const [medio, setMedio] = useState('Efectivo')
+  const usuario = useUsuario()
+  const puedeSacar = usuario?.rol === 'admin' || usuario?.permisos?.sacarDinero !== false
+  const [medio, setMedio] = useState(puedeSacar ? 'Efectivo' : 'Transferencia')
   const [error, setError] = useState('')
+  const [creando, setCreando] = useState(false) // crear un producto sin salir de la compra
 
   const producto = productos.find((p) => p.id === sel.productoId)
   const total = items.reduce((s, i) => s + i.costo * i.cantidad, 0)
@@ -65,6 +71,15 @@ export default function FormCompra({ compra, onGuardar, onCerrar }) {
     setImeis([])
   }
 
+  // el producto nuevo queda elegido, listo para poner cuántos llegaron
+  function creado(p) {
+    guardarProducto(p)
+    setSel({ productoId: p.id, varianteId: p.variantes[0]?.id || '', cantidad: '1', costo: String(p.costo || '') })
+    setImeis([])
+    setError('')
+    setCreando(false)
+  }
+
   function guardar(e) {
     e.preventDefault()
     if (!proveedor.trim()) return setError('Escribe el proveedor.')
@@ -79,6 +94,7 @@ export default function FormCompra({ compra, onGuardar, onCerrar }) {
   }
 
   return (
+    <>
     <div className="fondo-modal" onMouseDown={(e) => e.target === e.currentTarget && onCerrar()}>
       <form className="modal" onSubmit={guardar}>
         <div className="panel-cabeza">
@@ -91,13 +107,18 @@ export default function FormCompra({ compra, onGuardar, onCerrar }) {
         <div className="campos">
           <label className="ancho">
             <span>Proveedor</span>
-            <input value={proveedor} onChange={(e) => setProveedor(e.target.value)} placeholder="Nombre del proveedor" autoFocus />
+            <input list="proveedores" value={proveedor} onChange={(e) => setProveedor(e.target.value)} placeholder="Nombre del proveedor" autoFocus />
+          <datalist id="proveedores">
+            {proveedores.map((p) => (
+              <option key={p.id} value={p.nombre} />
+            ))}
+          </datalist>
           </label>
         </div>
 
         <h3 className="sub-titulo">Unidades que llegaron</h3>
         {productos.length === 0 ? (
-          <div className="vacio">Primero crea los productos en Inventario.</div>
+          <div className="vacio">Todavía no hay productos. Toca «Crear producto» aquí abajo.</div>
         ) : (
           <div className="compra-fila">
             <select value={sel.productoId} onChange={(e) => elegirProducto(e.target.value)}>
@@ -206,7 +227,7 @@ export default function FormCompra({ compra, onGuardar, onCerrar }) {
           <span className="gris">Pagado ahora</span>
           <input type="number" min="0" placeholder="0" value={pagado} onChange={(e) => setPagado(e.target.value)} />
           <select value={medio} onChange={(e) => setMedio(e.target.value)}>
-            <option>Efectivo</option>
+            {puedeSacar && <option>Efectivo</option>}
             <option>Transferencia</option>
           </select>
           <button type="button" className="btn chico" onClick={() => setPagado(String(total))}>
@@ -222,11 +243,16 @@ export default function FormCompra({ compra, onGuardar, onCerrar }) {
           <button type="button" className="btn" onClick={onCerrar}>
             Cancelar
           </button>
+          <button type="button" className="btn" onClick={() => setCreando(true)}>
+            + Crear producto
+          </button>
           <button type="submit" className="btn oscuro">
             {editando ? "Guardar cambios" : "Guardar compra"}
           </button>
         </div>
       </form>
     </div>
+    {creando && <FormProducto sinUnidades proveedorInicial={proveedor} onGuardar={creado} onCerrar={() => setCreando(false)} />}
+    </>
   )
 }

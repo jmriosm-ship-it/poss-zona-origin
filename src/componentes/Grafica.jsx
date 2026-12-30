@@ -6,7 +6,7 @@ export default function Grafica({ dias }) {
 
   const max = Math.max(...dias.flatMap((d) => [d.ingresos, d.costos]), 1)
   const alto = (v) => Math.max(2, Math.round((v / max) * 100)) + '%'
-  const etiqueta = (f) => f.slice(8, 10) + '/' + f.slice(5, 7)
+  const etiqueta = (f) => new Date(f + 'T12:00:00').toLocaleDateString('es-CO', { weekday: 'short', day: 'numeric' })
 
   return (
     <div>

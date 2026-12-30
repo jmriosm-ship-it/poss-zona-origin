@@ -1,145 +1,26 @@
 import { useEffect, useState } from 'react'
 import Icono from '../componentes/Iconos.jsx'
 import ConfigPromos from '../componentes/ConfigPromos.jsx'
-import ConfigUsuarios from '../componentes/ConfigUsuarios.jsx'
 import ConfigRegistro from '../componentes/ConfigRegistro.jsx'
 import ConfigEquipos from '../componentes/ConfigEquipos.jsx'
 import { useConfig, useProductos, guardarConfig, exportarTodo, importarTodo } from '../almacen.js'
 import { claveCategoria, listarCategorias } from '../categorias.js'
 import { abrirVisor } from '../visor.js'
-import { guardarNombreCaja, useCajaActual } from '../equipo.js'
 import { descargar } from '../csv.js'
 import { PLANTILLA_AVISO, PLANTILLA_MORA } from '../recordatorios.js'
 import { hacerCopia, hayCopias } from '../copias.js'
 import { fechaHora } from '../utils.js'
 
 const TABS = [
-  ['negocio', 'Negocio'],
   ['puntos', 'Puntos'],
   ['credito', 'Crédito'],
   ['categorias', 'Categorías'],
   ['promos', 'Promociones'],
-  ['usuarios', 'Usuarios'],
   ['registro', 'Registro'],
   ['equipos', 'Impresora y pistola'],
   ['ayuda', 'Ayuda y legal'],
   ['datos', 'Datos y copias'],
 ]
-
-function Negocio() {
-  const config = useConfig()
-  const [f, setF] = useState({ ...config })
-  const [caja, setCaja] = useState(useCajaActual())
-  const [guardado, setGuardado] = useState(false)
-  const cambiar = (campo) => (e) => {
-    setF({ ...f, [campo]: e.target.value })
-    setGuardado(false)
-  }
-
-  return (
-    <form
-      className="panel"
-      onSubmit={(e) => {
-        e.preventDefault()
-        guardarNombreCaja(caja)
-        guardarConfig({
-          negocio: f.negocio.trim() || 'Zona Originals',
-          // el nombre de la caja es de este computador, no se comparte
-          sonidoLector: f.sonidoLector !== false,
-          nit: f.nit.trim(),
-          titular: f.titular.trim(),
-          identificacion: f.identificacion.trim(),
-          correoContacto: f.correoContacto.trim(),
-          whatsapp: f.whatsapp.trim(),
-          ciudad: f.ciudad.trim(),
-          direccion: f.direccion.trim(),
-          telefono: f.telefono.trim(),
-          mensajeRecibo: f.mensajeRecibo.trim(),
-          garantiaTexto: f.garantiaTexto.trim(),
-        })
-        setGuardado(true)
-      }}
-    >
-      <div className="panel-cabeza">
-        <div>
-          <h2>Datos del negocio</h2>
-          <p className="sub">Salen en el encabezado del recibo</p>
-        </div>
-      </div>
-      <div className="campos">
-        <label className="ancho">
-          <span>Nombre del negocio</span>
-          <input value={f.negocio} onChange={cambiar('negocio')} />
-        </label>
-        <label>
-          <span>NIT / Cédula</span>
-          <input value={f.nit} onChange={cambiar('nit')} />
-        </label>
-        <label>
-          <span>Teléfono</span>
-          <input value={f.telefono} onChange={cambiar('telefono')} />
-        </label>
-        <label className="ancho">
-          <span>Dirección</span>
-          <input value={f.direccion} onChange={cambiar('direccion')} />
-        </label>
-        <label>
-          <span>Nombre de esta caja (solo este computador: Caja 1, Caja 2…)</span>
-          <input value={caja} onChange={(e) => { setCaja(e.target.value); setGuardado(false) }} placeholder="Caja 1" />
-        </label>
-        <label className="ancho casilla">
-          <input
-            type="checkbox"
-            checked={f.sonidoLector !== false}
-            onChange={(e) => {
-              setF({ ...f, sonidoLector: e.target.checked })
-              setGuardado(false)
-            }}
-          />
-          <span>Pitido al leer con la pistola de códigos (solo suena con la pistola, no al escribir)</span>
-        </label>
-        <label className="ancho">
-          <span>Mensaje al pie del recibo</span>
-          <input value={f.mensajeRecibo} onChange={cambiar('mensajeRecibo')} />
-        </label>
-        <label className="ancho">
-          <span>Texto de garantía (sale en el recibo de los equipos con garantía)</span>
-          <textarea rows="3" value={f.garantiaTexto} onChange={cambiar('garantiaTexto')} />
-        </label>
-      </div>
-
-      <h3 className="sub-titulo">Datos del titular (para los documentos legales)</h3>
-      <div className="campos">
-        <label>
-          <span>Nombre o razón social del titular</span>
-          <input value={f.titular} onChange={cambiar('titular')} placeholder="Quien responde legalmente por el negocio" />
-        </label>
-        <label>
-          <span>NIT o cédula del titular</span>
-          <input value={f.identificacion} onChange={cambiar('identificacion')} />
-        </label>
-        <label>
-          <span>Correo de contacto (para reclamos de datos)</span>
-          <input type="email" value={f.correoContacto} onChange={cambiar('correoContacto')} />
-        </label>
-        <label>
-          <span>WhatsApp del negocio</span>
-          <input value={f.whatsapp} onChange={cambiar('whatsapp')} placeholder="573142757163" />
-        </label>
-        <label className="ancho">
-          <span>Ciudad</span>
-          <input value={f.ciudad} onChange={cambiar('ciudad')} />
-        </label>
-      </div>
-      <div className="modal-pie" style={{ alignItems: 'center' }}>
-        {guardado && <span style={{ color: 'var(--verde)', fontWeight: 600 }}>Guardado ✓</span>}
-        <button className="btn oscuro" type="submit">
-          Guardar
-        </button>
-      </div>
-    </form>
-  )
-}
 
 function Puntos() {
   const config = useConfig()
@@ -630,16 +511,23 @@ function Nube({ nube }) {
   )
 }
 
-export default function Configuracion({ nube }) {
-  const [tab, setTab] = useState('negocio')
-  const tabs = nube?.configurada ? TABS.flatMap((t) => (t[0] === 'datos' ? [['nube', 'Nube'], t] : [t])) : TABS
+const SECCIONES = {
+  basicos: ['Básicos', 'Categorías, promociones, puntos y crédito.', ['categorias', 'promos', 'puntos', 'credito']],
+  mantenimiento: ['Mantenimiento', 'Copias de seguridad, nube, equipos y registro.', ['datos', 'nube', 'equipos', 'registro', 'ayuda']],
+}
+
+function Seccion({ nube, seccion }) {
+  const [titulo, detalle, claves] = SECCIONES[seccion]
+  const [tab, setTab] = useState(claves[0])
+  const todas = nube?.configurada ? [...TABS, ['nube', 'Nube']] : TABS
+  const tabs = claves.map((k) => todas.find((t) => t[0] === k)).filter(Boolean)
   return (
     <>
       <div className="cabecera">
         <div>
           <p className="kicker">Ajusta el sistema</p>
-          <h1 className="titulo">Configuración</h1>
-          <p className="subtitulo">Datos del negocio, puntos, promociones, usuarios y copias de seguridad.</p>
+          <h1 className="titulo">{titulo}</h1>
+          <p className="subtitulo">{detalle}</p>
         </div>
       </div>
       <div className="segmentos" style={{ marginBottom: 16 }}>
@@ -649,13 +537,11 @@ export default function Configuracion({ nube }) {
           </button>
         ))}
       </div>
-      {tab === 'negocio' && <Negocio />}
       {tab === 'puntos' && <Puntos />}
       {tab === 'credito' && <ConfigCredito />}
       {tab === 'categorias' && <ConfigCategorias />}
       {tab === 'ayuda' && <AyudaLegal />}
       {tab === 'promos' && <ConfigPromos />}
-      {tab === 'usuarios' && <ConfigUsuarios />}
       {tab === 'registro' && <ConfigRegistro />}
       {tab === 'equipos' && <ConfigEquipos />}
       {tab === 'nube' && <Nube nube={nube} />}
@@ -663,3 +549,6 @@ export default function Configuracion({ nube }) {
     </>
   )
 }
+
+export const Basicos = (p) => <Seccion {...p} seccion="basicos" />
+export const Mantenimiento = (p) => <Seccion {...p} seccion="mantenimiento" />

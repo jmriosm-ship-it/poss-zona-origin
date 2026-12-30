@@ -6,6 +6,13 @@ import { useCajaActual } from '../equipo.js'
 import { useUsuario } from '../auth.js'
 import { cajaDe, dinero, fechaHora } from '../utils.js'
 
+// Para contar la plata de la caja: cuántos hay de cada uno
+const DENOMINACIONES = [
+  ['Billetes', [100000, 50000, 20000, 10000, 5000, 2000]],
+  ['Monedas', [1000, 500, 200, 100, 50]],
+]
+const sumar = (conteo) => Object.entries(conteo).reduce((s, [valor, n]) => s + Number(valor) * (Number(n) || 0), 0)
+
 // Ticket del cierre de caja (80 mm): sirve para imprimir y guardar en la carpeta del día
 export function TicketCierre({ turno, resumen, contado, esperado }) {
   const config = useConfig()
@@ -114,6 +121,22 @@ export function TicketCierre({ turno, resumen, contado, esperado }) {
         <span>{dif === 0 ? 'CUADRA' : dif > 0 ? 'SOBRA' : 'FALTA'}</span>
         <span>{dif === 0 ? '' : dinero(Math.abs(dif))}</span>
       </div>
+      {turno.conteo && (
+        <>
+          <hr />
+          <p className="centro">Conteo</p>
+          {Object.entries(turno.conteo)
+            .sort(([a], [b]) => b - a)
+            .map(([valor, n]) => (
+              <div className="t-fila" key={valor}>
+                <span>
+                  {n} x {dinero(Number(valor))}
+                </span>
+                <span>{dinero(valor * n)}</span>
+              </div>
+            ))}
+        </>
+      )}
       {resumen.vendedores?.length > 0 && (
         <>
           <hr />
@@ -142,7 +165,8 @@ export default function CierreCaja({ onTerminar }) {
   const compras = useCompras()
   const creditos = useCreditos()
   const movimientos = useMovimientos()
-  const [contado, setContado] = useState('')
+  const [aMano, setContado] = useState('')
+  const [conteo, setConteo] = useState({}) // cuántos billetes y monedas de cada valor
   const [cerrado, setCerrado] = useState(null) // { turno, resumen, contado, esperado } tras confirmar
 
   const miCaja = useCajaActual()
@@ -182,20 +206,23 @@ export default function CierreCaja({ onTerminar }) {
     )
   }
 
+  const contando = Object.values(conteo).some((n) => n !== '')
+  const contado = contando ? String(sumar(conteo)) : aMano
   const resumen = resumenTurno(turno, ventas, abonos, compras, movimientos, creditos)
   const dif = (Number(contado) || 0) - resumen.esperado
 
   function confirmar(e) {
     e.preventDefault()
     if (contado === '') return
-    const datos = { esperado: resumen.esperado, contado: Number(contado), resumen: instantanea(resumen) }
+    const usados = Object.fromEntries(Object.entries(conteo).filter(([, n]) => Number(n) > 0).map(([valor, n]) => [valor, Number(n)]))
+    const datos = { esperado: resumen.esperado, contado: Number(contado), resumen: instantanea(resumen), ...(contando ? { conteo: usados } : {}) }
     cerrarCaja(turno.id, datos, usuario)
-    setCerrado({ turno: { ...turno, cerroPor: usuario?.nombre, fechaCierre: new Date().toISOString() }, resumen, contado: Number(contado), esperado: resumen.esperado })
+    setCerrado({ turno: { ...turno, conteo: datos.conteo, cerroPor: usuario?.nombre, fechaCierre: new Date().toISOString() }, resumen, contado: Number(contado), esperado: resumen.esperado })
   }
 
   return (
     <div className="fondo-modal" onMouseDown={(e) => e.target === e.currentTarget && onTerminar()}>
-      <form className="modal" onSubmit={confirmar}>
+      <form className="modal cierre" onSubmit={confirmar}>
         <div className="panel-cabeza">
           <div>
             <h2>Cerrar caja del día</h2>
@@ -226,6 +253,8 @@ export default function CierreCaja({ onTerminar }) {
           </div>
         </div>
 
+        <div className="cierre-dos">
+        <div>
         <div className="lineas">
           <div>
             Efectivo inicial <strong>{dinero(resumen.inicial)}</strong>
@@ -254,13 +283,41 @@ export default function CierreCaja({ onTerminar }) {
         </div>
 
         <div className="inline-form" style={{ marginTop: 14 }}>
-          <input type="number" min="0" placeholder="Cuenta el efectivo y escríbelo aquí" value={contado} onChange={(e) => setContado(e.target.value)} autoFocus style={{ flex: 1 }} />
+          <input type="number" min="0" placeholder="Efectivo contado" value={contado} readOnly={contando} onChange={(e) => setContado(e.target.value)} style={{ flex: 1 }} />
         </div>
         {contado !== '' && (
           <p style={{ fontWeight: 600, color: dif === 0 ? 'var(--verde)' : 'var(--rojo)' }}>
             {dif === 0 ? 'La caja cuadra ✓' : dif > 0 ? `Sobran ${dinero(dif)}` : `Faltan ${dinero(-dif)}`}
           </p>
         )}
+        </div>
+
+        <div className="conteo">
+          {DENOMINACIONES.map(([grupo, valores]) => (
+            <div key={grupo}>
+              <strong>{grupo}</strong>
+              {valores.map((valor, i) => (
+                <label key={valor}>
+                  <span>{dinero(valor)}</span>
+                  <input
+                    type="number"
+                    min="0"
+                    step="1"
+                    placeholder="0"
+                    autoFocus={grupo === 'Billetes' && i === 0}
+                    value={conteo[valor] ?? ''}
+                    onChange={(e) => setConteo({ ...conteo, [valor]: e.target.value.replace(/\D/g, '') })}
+                  />
+                  <b>{dinero(valor * (Number(conteo[valor]) || 0))}</b>
+                </label>
+              ))}
+            </div>
+          ))}
+          <div className="conteo-total">
+            Total contado <b>{dinero(sumar(conteo))}</b>
+          </div>
+        </div>
+        </div>
 
         <div className="modal-pie">
           <button type="button" className="btn" onClick={onTerminar}>

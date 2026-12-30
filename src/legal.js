@@ -2,7 +2,7 @@
 // Pensados para Colombia: Ley 1581 de 2012 y Decreto 1377 de 2013 (datos personales), Ley 1480 de 2011 (Estatuto del Consumidor).
 // Son TEXTOS MODELO: un abogado debe revisarlos antes de usarlos de forma definitiva.
 //
-// Los datos del titular del negocio se completan en Configuración → Negocio y se insertan solos en cada texto.
+// Los datos del titular del negocio se completan en Empresa → Negocio y se insertan solos en cada texto.
 // Si cambias el contenido de forma importante, sube VERSION_LEGAL: el sistema volverá a pedir la aceptación.
 
 export const VERSION_LEGAL = '2026-10-27'

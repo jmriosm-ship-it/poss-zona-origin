@@ -3,13 +3,13 @@
 export const PRIMEROS_PASOS = [
   'Abre el sistema. Si usas la nube, inicia sesión con el correo y la contraseña de la cuenta del negocio (la misma en todos los computadores).',
   'La primera vez crea al administrador con su nombre y un PIN de 4 a 6 números, y acepta los términos y la política de datos.',
-  'En Configuración → Negocio completa los datos del titular (nombre, NIT o cédula, correo, dirección). Salen en el recibo y en los documentos legales.',
+  'En Empresa → Negocio completa los datos del titular (nombre, NIT o cédula, correo, dirección). Salen en el recibo y en los documentos legales.',
   'En Inventario crea tus productos: nombre, categoría, condición, garantía, costo, precio y las variantes (capacidad y color). Para celulares marca "Controlar por IMEI" y agrega el IMEI de cada equipo.',
-  'En Configuración → Usuarios crea a los trabajadores, cada uno con su PIN. El trabajador solo ve la Caja y el Inventario.',
+  'En Empresa → Usuarios crea a los trabajadores, cada uno con su PIN. El trabajador solo ve la Caja y el Inventario.',
   'Cada mañana abre la caja en la pantalla Caja, con el efectivo que dejas para dar cambio.',
   'Vende en la Caja: escanea o busca el producto, cobra e imprime el recibo.',
   'Al terminar el día, toca "Cerrar caja del día", cuenta el efectivo y guarda el reporte que se imprime.',
-  'Cada semana descarga una copia de seguridad en Configuración → Datos y copias, aunque uses la nube.',
+  'Cada semana descarga una copia de seguridad en Mantenimiento → Datos y copias, aunque uses la nube.',
 ]
 
 export const SECCIONES = [
@@ -108,13 +108,13 @@ export const SECCIONES = [
       'Los pagos se aplican a las cuotas más antiguas. Si una cuota vence sin pagarse, el crédito pasa a "Mora" y se muestran los días de atraso.',
       'Los pagos en efectivo de cuotas entran al cierre de caja del día. Los intereses se suman a la ganancia a medida que el cliente paga.',
       'Para devolver una venta a crédito, anula la venta: el crédito se cancela y los equipos vuelven al inventario. Lo que el cliente ya pagó se le devuelve aparte.',
-      'Los intereses no pueden superar la tasa de usura vigente. Anota el tope en Configuración → Crédito y lee "Crédito" en la sección Legal.',
+      'Los intereses no pueden superar la tasa de usura vigente. Anota el tope en Básicos → Crédito y lee "Crédito" en la sección Legal.',
     ],
   },
   {
     id: 'compras',
     icono: 'compras',
-    titulo: 'Compras',
+    titulo: 'Entrada de mercancía (compras)',
     sirve: 'La mercancía que llega.',
     puntos: [
       'Registrar compra: eliges el proveedor, los productos, las cantidades y el costo. Para equipos con IMEI escaneas o escribes cada IMEI que llegó.',
@@ -142,7 +142,7 @@ export const SECCIONES = [
     puntos: [
       'Cada cliente tiene su historial de compras, sus puntos y su saldo pendiente.',
       'Antes de guardar los datos de un cliente debes informarle para qué los usas y pedirle su autorización. Al marcar "El cliente autorizó" el sistema guarda la fecha como constancia. Hay un texto modelo para mostrárselo o enviárselo.',
-      'Los puntos se ganan por compras y se usan como descuento en la Caja. La regla se cambia en Configuración → Puntos.',
+      'Los puntos se ganan por compras y se usan como descuento en la Caja. La regla se cambia en Básicos → Puntos.',
       'Si un cliente pide que borres sus datos, usa "Borrar" en su ficha: su nombre se quita también de las ventas anteriores. Si tiene una deuda pendiente, primero hay que saldarla.',
     ],
   },
@@ -180,7 +180,7 @@ export const SECCIONES = [
     sirve: 'Cómo trabajar con el sistema en más de un computador.',
     puntos: [
       'En los dos computadores inicia sesión en la nube con la MISMA cuenta del negocio. Sin eso no comparten nada.',
-      'En cada computador, en Configuración → Negocio, ponle un nombre distinto a su caja: Caja 1 y Caja 2. Ese nombre es solo de ese computador.',
+      'En cada computador, en Empresa → Negocio, ponle un nombre distinto a su caja: Caja 1 y Caja 2. Ese nombre es solo de ese computador.',
       'Cada caja lleva sus propios números de ticket (C1-00001, C2-00001…), su propia apertura y su propio cierre de caja del día, con su efectivo.',
       'El inventario, los clientes, las deudas y las ventas son de todos: lo que vende una caja baja el stock en la otra en segundos. Si las dos venden el mismo producto al mismo tiempo, el stock se combina bien (baja por las dos ventas).',
       'El botón "☁" de arriba a la derecha dice si todo está al día. Si se cae el internet, cada caja sigue vendiendo y se pone al día sola cuando vuelve.',
@@ -209,7 +209,7 @@ export const SECCIONES = [
       'No me deja vender un equipo: revisa que tenga IMEI registrado en el inventario y que la caja esté abierta.',
       'Dice "IMEI repetido": ese número ya está en otro producto. Revisa en Inventario buscando el IMEI.',
       'El botón de la nube dice "Error": pasa el mouse encima para ver el mensaje. Si es de conexión, se arregla solo al volver internet.',
-      'Olvidé mi PIN: pídele al administrador que lo cambie en Configuración → Usuarios. Si el olvidado es el del administrador, hace falta restaurar desde una copia de seguridad o pedir ayuda al desarrollador.',
+      'Olvidé mi PIN: pídele al administrador que lo cambie en Empresa → Usuarios. Si el olvidado es el del administrador, hace falta restaurar desde una copia de seguridad o pedir ayuda al desarrollador.',
       'El recibo no sale en el tamaño correcto: en el cuadro de impresión elige la impresora térmica de 80 mm y quita los márgenes.',
     ],
   },

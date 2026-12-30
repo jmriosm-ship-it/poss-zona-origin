@@ -61,7 +61,7 @@ export async function hashPin(pin) {
 }
 
 // El trabajador solo ve estas pantallas; el administrador ve todas
-const PANTALLAS_VENDEDOR = ['inicio', 'caja', 'inventario']
+const PANTALLAS_VENDEDOR = ['inicio', 'caja', 'inventario', 'separados', 'garantias', 'cotizaciones']
 export const nombreRol = (rol) => (rol === 'admin' ? 'Administrador' : 'Trabajador')
 // El administrador puede darle más permisos a cada trabajador (pantallas extra, anular/devolver, descuento más alto)
 export const puede = (usuario, pantalla) => usuario?.rol === 'admin' || PANTALLAS_VENDEDOR.includes(pantalla) || Boolean(usuario?.permisos?.pantallas?.includes(pantalla))

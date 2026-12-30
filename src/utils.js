@@ -234,3 +234,6 @@ export const etiquetaVenta = (v) => etiquetaNumero(v.numero, v.caja)
 // Siguiente número de ticket de una caja (cada caja cuenta por separado)
 export const siguienteNumero = (ventas, caja) =>
   ventas.filter((v) => (v.caja || '') === (caja || '')).reduce((m, v) => Math.max(m, v.numero), 0) + 1
+
+// bancos a los que llegan las transferencias
+export const BANCOS = ['Nequi', 'Bancolombia', 'Daviplata', 'Davivienda', 'Banco de Bogotá']

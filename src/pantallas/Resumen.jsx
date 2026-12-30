@@ -1,9 +1,8 @@
 import { useFinanciera } from '../almacen.js'
 import Icono from '../componentes/Iconos.jsx'
-import Grafica from '../componentes/Grafica.jsx'
 import { useProductos, useVentas, useGastos, useCompras, useClientes, useAbonos, useCreditos } from '../almacen.js'
 import { calcular } from '../reportes.js'
-import { dinero, etiquetaVenta, fechaLarga, fechaHora, rangoPeriodo, resumenCredito, saldoCliente, saldoCompra, saldoFinanciera } from '../utils.js'
+import { dinero, etiquetaVenta, fechaLarga, fechaHora, rangoPeriodo, resumenCredito, saldoCliente, saldoCompra, saldoFinanciera, aFechaISO, netoVenta } from '../utils.js'
 
 // Resumen del mes con datos reales
 export default function Resumen({ irA }) {
@@ -31,6 +30,16 @@ export default function Resumen({ irA }) {
   const totalPagar = porPagar.reduce((s, c) => s + saldoCompra(c), 0)
   const ultimas = ventas.slice(0, 5)
 
+  // lo vendido en cada uno de los últimos 7 días (los días sin ventas también salen)
+  const semana = Array.from({ length: 7 }, (_, i) => {
+    const d = new Date()
+    d.setDate(d.getDate() - 6 + i)
+    const clave = aFechaISO(d)
+    const total = ventas.filter((v) => v.estado !== 'anulada' && aFechaISO(new Date(v.fecha)) === clave).reduce((s, v) => s + netoVenta(v), 0)
+    return { clave, total, dia: d.toLocaleDateString('es-CO', { weekday: 'long' }), fecha: d.toLocaleDateString('es-CO', { day: 'numeric', month: 'short' }) }
+  })
+  const maximo = Math.max(1, ...semana.map((d) => d.total))
+
   return (
     <>
       <div className="cabecera">
@@ -46,57 +55,40 @@ export default function Resumen({ irA }) {
         </div>
       </div>
 
-      <div className="tarjetas">
-        <div className="tarjeta">
-          <div className="etiqueta">
-            Ingresos por ventas <Icono nombre="ventas" tam={18} />
-          </div>
-          <div className="valor">{dinero(r.ingresos)}</div>
-          <small>
-            {r.nVentas} ventas · {r.unidades} unidades
-          </small>
+      <div className="ventana-nums">
+        <div className="negro">
+          <span>Vendido hoy</span>
+          <b>{dinero(semana[6].total)}</b>
         </div>
-        <div className="tarjeta oscura">
-          <div className="etiqueta">
-            Ganancia neta <Icono nombre="flechaArriba" tam={18} />
-          </div>
-          <div className="valor">{dinero(r.neta)}</div>
-          <small>{margen}% sobre los ingresos</small>
+        <div>
+          <span>Este mes · {r.nVentas} ventas</span>
+          <b>{dinero(r.ingresos)}</b>
         </div>
-        <div className="tarjeta">
-          <div className="etiqueta">
-            Inventario disponible <Icono nombre="inventario" tam={18} />
-          </div>
-          <div className="valor">{unidades} unidades</div>
-          <small>
-            {productos.length} modelos · {variantes} variantes
-          </small>
+        <div>
+          <span>Ganancia del mes</span>
+          <b>{dinero(r.neta)}</b>
         </div>
-        <div className="tarjeta">
-          <div className="etiqueta">
-            Por cobrar <Icono nombre="deudas" tam={18} />
-          </div>
-          <div className="valor">{dinero(porCobrar)}</div>
-          <small>
-            {deudores.length} clientes con fiado · {activos.length} créditos{activos.some((r) => r.mora > 0) ? ` (${activos.filter((r) => r.mora > 0).length} en mora)` : ''}
-          </small>
+        <div>
+          <span>Te deben</span>
+          <b>{dinero(porCobrar)}</b>
         </div>
       </div>
 
-      <div className="rejilla">
-        <div className="panel">
-          <div className="panel-cabeza">
-            <div>
-              <h2>Ingresos y costos</h2>
-              <p className="sub">Este mes, por día</p>
-            </div>
-            <button className="btn chico" onClick={() => irA('ganancias')}>
-              <Icono nombre="flechaArriba" tam={14} /> Ver ganancias
-            </button>
+      <h3 className="entrada-sub">Ventas de los últimos 7 días</h3>
+      <div className="semana">
+        {semana.map((d) => (
+          <div key={d.clave}>
+            <small>{d.total ? dinero(d.total) : '—'}</small>
+            <span>
+              <i style={{ height: (d.total / maximo) * 100 + '%' }} />
+            </span>
+            <b>{d.dia}</b>
+            <small>{d.fecha}</small>
           </div>
-          <Grafica dias={r.dias} />
-        </div>
+        ))}
+      </div>
 
+      <div className="rejilla">
         <div className="panel">
           <div className="panel-cabeza">
             <div>

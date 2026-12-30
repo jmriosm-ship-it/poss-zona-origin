@@ -78,7 +78,7 @@ export function construirMovimientos({ ventas, compras, abonos, creditos, gastos
     for (const p of c.pagos) agregar('pagoProveedor', p.id, p.fecha, `${c.proveedor} · ${p.medio}`, p.valor)
   }
 
-  for (const a of abonos) agregar('abono', a.id, a.fecha, `${nombreCliente(a.clienteId)} · ${a.medio}`, a.valor)
+  for (const a of abonos) agregar('abono', a.id, a.fecha, `${a.separadoId ? 'Plan separe ' + a.detalle : nombreCliente(a.clienteId)} · ${a.medio}`, a.valor)
   for (const c of creditos) {
     for (const p of c.pagos) agregar('pagoCredito', p.id, p.fecha, `${c.clienteNombre} · crédito de la venta ${c.ventaEtiqueta || num(c.ventaNumero)} · ${p.medio}`, p.valor)
   }

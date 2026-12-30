@@ -4,7 +4,11 @@ import DetalleVenta from '../componentes/DetalleVenta.jsx'
 import FiltroFechas, { rangoDe } from '../componentes/FiltroFechas.jsx'
 import { useVentas, useFacturas } from '../almacen.js'
 import { useUsuario } from '../auth.js'
-import { aFechaISO, dinero, enRango, etiquetaVenta, netoVenta, devuelto, fechaHora } from '../utils.js'
+import { aFechaISO, dinero, enRango, etiquetaVenta, netoVenta, devuelto, fechaHora, BANCOS } from '../utils.js'
+
+// las transferencias de antes no tienen banco anotado
+const bancoDe = (p) => p.banco || 'Sin banco'
+const textoPago = (p) => (p.medio === 'Transferencia' && p.banco ? p.medio + ' ' + p.banco : p.medio)
 
 function estadoVenta(v) {
   if (v.estado === 'anulada') return { clase: 'agotado', texto: 'Anulada' }
@@ -22,6 +26,7 @@ export default function Ventas() {
   const [hasta, setHasta] = useState(aFechaISO(new Date()))
   const [buscar, setBuscar] = useState('')
   const [verId, setVerId] = useState(null)
+  const [banco, setBanco] = useState('') // filtro por banco
 
   // El vendedor solo ve sus propias ventas
   const ventas = admin ? todas : todas.filter((v) => v.vendedorId === usuario?.id)
@@ -33,7 +38,15 @@ export default function Ventas() {
     !texto || String(v.numero).includes(q) || etiquetaVenta(v).toLowerCase().includes(texto.toLowerCase()) || `${v.clienteNombre || ''} ${v.clienteCedula || ''}`.toLowerCase().includes(texto.toLowerCase()) || (texto.length >= 4 && v.items.some((i) => (i.imeis || []).some((m) => m.includes(qImei))))
   // al buscar se mira en todas las ventas, sin importar el filtro de fecha
   const rango = rangoDe(periodo, desde, hasta)
-  const lista = ventas.filter((v) => (texto || enRango(v.fecha, rango)) && coincide(v))
+  const delFiltro = ventas.filter((v) => (texto || enRango(v.fecha, rango)) && coincide(v))
+
+  // cuánto llegó por transferencia a cada banco (sin contar las anuladas)
+  const porBanco = Object.fromEntries(BANCOS.map((b) => [b, 0])) // los de siempre salen así estén en cero
+  for (const v of delFiltro) {
+    if (v.estado === 'anulada') continue
+    for (const p of v.pagos) if (p.medio === 'Transferencia') porBanco[bancoDe(p)] = (porBanco[bancoDe(p)] || 0) + p.valor
+  }
+  const lista = banco ? delFiltro.filter((v) => v.pagos.some((p) => p.medio === 'Transferencia' && bancoDe(p) === banco)) : delFiltro
 
   const vigentes = lista.filter((v) => v.estado !== 'anulada')
   const vendido = lista.reduce((s, v) => s + netoVenta(v), 0)
@@ -58,6 +71,15 @@ export default function Ventas() {
             <Icono nombre="buscar" tam={18} />
             <input placeholder="Buscar por venta, cliente, cédula o IMEI" value={buscar} onChange={(e) => setBuscar(e.target.value)} />
           </label>
+        </div>
+
+        <div className="bancos">
+          <strong>Transferencias: {dinero(Object.values(porBanco).reduce((a, b) => a + b, 0))}</strong>
+          {Object.entries(porBanco).map(([b, total]) => (
+            <button type="button" key={b} className={'btn chico' + (banco === b ? ' oscuro' : '')} onClick={() => setBanco(banco === b ? '' : b)}>
+              {b} · {dinero(total)}
+            </button>
+          ))}
         </div>
 
         {lista.length === 0 ? (
@@ -88,7 +110,7 @@ export default function Ventas() {
                     <td>{fechaHora(v.fecha)}</td>
                     {admin && <td>{v.vendedorNombre || '—'}</td>}
                     <td>{v.items.reduce((a, i) => a + i.cantidad, 0)}</td>
-                    <td>{v.pagos.map((p) => p.medio).join(' + ')}</td>
+                    <td>{v.pagos.map(textoPago).join(' + ')}</td>
                     <td>
                       <strong>{dinero(v.total)}</strong>
                       {devuelto(v) > 0 && <small className="gris">− {dinero(devuelto(v))} devuelto</small>}

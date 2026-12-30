@@ -104,7 +104,7 @@ const guardarEn = (almacen, fila) => {
 }
 const quitarDe = (almacen, id) => almacen.set(almacen.leer().filter((x) => x.id !== id))
 
-// Registro de acciones: quién hizo qué y cuándo (lo ve el administrador en Configuración → Registro)
+// Registro de acciones: quién hizo qué y cuándo (lo ve el administrador en Mantenimiento → Registro)
 let actor = null
 export const fijarActor = (u) => {
   actor = u ? { id: u.id, nombre: u.nombre } : null
@@ -116,7 +116,7 @@ export function registrarAccion(accion, detalle = '') {
 export const CONFIG_BASE = {
   negocio: 'Zona Originals',
   nit: '',
-  // Datos del titular que van en los documentos legales (se completan en Configuración → Negocio)
+  // Datos del titular que van en los documentos legales (se completan en Empresa → Negocio)
   titular: '',
   identificacion: '',
   correoContacto: '',
@@ -159,6 +159,10 @@ export const almacenFacturas = crearAlmacen('zo_facturas', [])
 export const almacenAuditoria = crearAlmacen('zo_auditoria', [])
 export const almacenNomina = crearAlmacen('zo_nomina', [])
 export const almacenFinanciera = crearAlmacen('zo_financiera', [])
+export const almacenProveedores = crearAlmacen('zo_proveedores', [])
+export const almacenMercancia = crearAlmacen('zo_mercancia', [])
+export const almacenSeparados = crearAlmacen('zo_separados', [])
+export const almacenCotizaciones = crearAlmacen('zo_cotizaciones', [])
 export const almacenConfig = crearAlmacen('zo_config', CONFIG_BASE)
 
 export const useProductos = hook(almacenProductos)
@@ -176,6 +180,10 @@ export const useFacturas = hook(almacenFacturas)
 export const useAuditoria = hook(almacenAuditoria)
 export const useNomina = hook(almacenNomina)
 export const useFinanciera = hook(almacenFinanciera)
+export const useProveedores = hook(almacenProveedores)
+export const useMercancia = hook(almacenMercancia)
+export const useSeparados = hook(almacenSeparados)
+export const useCotizaciones = hook(almacenCotizaciones)
 export const useConfig = hook(almacenConfig)
 
 // ---------- Productos ----------
@@ -189,6 +197,40 @@ export function borrarProducto(id) {
   quitarDe(almacenProductos, id)
 }
 export const reemplazarProductos = (lista) => almacenProductos.set(lista)
+
+// Equipo usado recibido como parte de pago
+export function recibirRetoma({ modelo, imei, precio, valor }) {
+  guardarProducto({
+    id: nuevoId(),
+    nombre: modelo,
+    categoria: 'Usados',
+    condicion: 'Usado',
+    porImei: true,
+    costo: valor,
+    precio,
+    garantiaDias: 0,
+    variantes: [{ id: nuevoId(), talla: '', color: '', codigo: '', stock: 1, minimo: 0, imeis: [imei] }],
+  })
+}
+
+// ---------- Proveedores ----------
+export function guardarProveedor(p) {
+  const existe = almacenProveedores.leer().some((x) => x.id === p.id)
+  registrarAccion(existe ? 'Editó un proveedor' : 'Creó un proveedor', p.nombre)
+  guardarEn(almacenProveedores, p.id ? p : { ...p, id: nuevoId() })
+}
+export function borrarProveedor(id) {
+  registrarAccion('Borró un proveedor', almacenProveedores.leer().find((p) => p.id === id)?.nombre || '')
+  quitarDe(almacenProveedores, id)
+}
+
+// ---------- Movimientos de mercancía ----------
+// Entrada o salida de inventario que no es venta ni compra (daño, regalo, conteo, garantía…), siempre con motivo.
+export function moverMercancia({ tipo, productoId, varianteId, nombre, cantidad, imeis = [], motivo }) {
+  sumarStock([{ varianteId, cantidad, imeis }], tipo === 'entrada' ? 1 : -1)
+  agregar(almacenMercancia, { tipo, productoId, varianteId, nombre, cantidad, imeis, motivo, usuario: actor?.nombre || '' })
+  registrarAccion(tipo === 'entrada' ? 'Entrada de mercancía' : 'Salida de mercancía', cantidad + ' ' + nombre + ' · ' + motivo)
+}
 
 // ---------- Ventas ----------
 // Sube (+1) o baja (-1) el stock. Si la línea trae IMEI/seriales, se sacan o se devuelven esas unidades exactas.
@@ -232,6 +274,76 @@ export function devolverItems(ventaId, items, medio) {
   const devolucion = { id: nuevoId(), fecha: ahora(), caja: nombreCajaActual(), items, valor: Math.round(bruto * factor), medio }
   sumarStock(items, 1)
   almacenVentas.set(ventas.map((v) => (v.id === ventaId ? { ...v, devoluciones: [devolucion, ...(v.devoluciones || [])] } : v)))
+}
+
+export function guardarFacturaElectronica(ventaId, datos) {
+  almacenVentas.set(almacenVentas.leer().map((v) => (v.id === ventaId ? { ...v, facturaElectronica: datos } : v)))
+}
+
+// ---------- Plan separe ----------
+// El producto queda apartado (sale del inventario) y se va pagando. Cada abono entra a la caja el día que se recibe
+// (queda en almacenAbonos, sin clienteId para que no cuente como pago de fiado) y la venta se registra al entregar.
+export function crearSeparado(datos, abono) {
+  const lista = almacenSeparados.leer()
+  const sep = { ...datos, id: nuevoId(), fecha: ahora(), caja: nombreCajaActual(), numero: 'PS-' + (lista.length + 1), estado: 'activo' }
+  sumarStock(sep.items, -1)
+  almacenSeparados.set([sep, ...lista])
+  abonarSeparado(sep, abono)
+  registrarAccion('Creó un plan separe', sep.numero + ' · ' + sep.clienteNombre)
+  return sep
+}
+export const abonarSeparado = (sep, abono) => registrarAbono({ ...abono, separadoId: sep.id, detalle: sep.numero + ' ' + sep.clienteNombre })
+const cerrarSeparado = (id, cambios) => almacenSeparados.set(almacenSeparados.leer().map((x) => (x.id === id ? { ...x, ...cambios } : x)))
+export function entregarSeparado(sep, usuario) {
+  sumarStock(sep.items, 1) // registrarVenta lo vuelve a descontar
+  const venta = registrarVenta({
+    items: sep.items,
+    subtotal: sep.total,
+    descuento: 0,
+    total: sep.total,
+    pagos: [{ medio: 'Separado', valor: sep.total }],
+    cambio: 0,
+    separadoId: sep.id,
+    clienteId: sep.clienteId,
+    clienteNombre: sep.clienteNombre,
+    clienteCedula: sep.clienteCedula,
+    clienteTelefono: sep.clienteTelefono,
+    vendedorId: usuario?.id,
+    vendedorNombre: usuario?.nombre,
+  })
+  cerrarSeparado(sep.id, { estado: 'entregado', ventaId: venta.id, cerrado: ahora() })
+  return venta
+}
+export function cancelarSeparado(sep, devolver) {
+  sumarStock(sep.items, 1)
+  if (devolver > 0) registrarSalidaDinero('Devolución de plan separe ' + sep.numero + ' · ' + sep.clienteNombre, devolver)
+  cerrarSeparado(sep.id, { estado: 'cancelado', devuelto: devolver, cerrado: ahora() })
+}
+
+// ---------- Cotizaciones ----------
+// No apartan inventario: son solo el precio que se le dio al cliente
+export function guardarCotizacion(datos) {
+  const lista = almacenCotizaciones.leer()
+  const cot = { fecha: ahora(), numero: 'COT-' + (lista.length + 1), ...datos }
+  guardarEn(almacenCotizaciones, cot)
+  return cot
+}
+export const borrarCotizacion = (id) => quitarDe(almacenCotizaciones, id)
+export const marcarCotizacionVendida = (id, ventaId) => almacenCotizaciones.set(almacenCotizaciones.leer().map((c) => (c.id === id ? { ...c, ventaId } : c)))
+// La cotización que se mandó a cobrar; la Caja la toma al abrirse
+let porCobrar = null
+export const pedirCobro = (c) => (porCobrar = c)
+export const cotizacionPorCobrar = () => porCobrar
+
+// ---------- Garantías ----------
+export function guardarReclamo(ventaId, reclamo) {
+  almacenVentas.set(
+    almacenVentas.leer().map((v) => {
+      if (v.id !== ventaId) return v
+      const lista = v.reclamos || []
+      return { ...v, reclamos: lista.some((r) => r.id === reclamo.id) ? lista.map((r) => (r.id === reclamo.id ? reclamo : r)) : [...lista, reclamo] }
+    }),
+  )
 }
 
 // Anula la venta: las unidades que no se habían devuelto vuelven al inventario
@@ -510,6 +622,10 @@ export const almacenesNube = {
   auditoria: almacenAuditoria,
   nomina: almacenNomina,
   financiera: almacenFinanciera,
+  proveedores: almacenProveedores,
+  mercancia: almacenMercancia,
+  separados: almacenSeparados,
+  cotizaciones: almacenCotizaciones,
   config: {
     get: () => {
       const c = almacenConfig.leer()
@@ -544,6 +660,10 @@ const TODOS = {
   auditoria: almacenAuditoria,
   nomina: almacenNomina,
   financiera: almacenFinanciera,
+  proveedores: almacenProveedores,
+  mercancia: almacenMercancia,
+  separados: almacenSeparados,
+  cotizaciones: almacenCotizaciones,
   config: almacenConfig,
 }
 

@@ -48,7 +48,7 @@ export default function FacturasCliente({ cliente, ventaId, compra, onCerrar }) 
     e.target.value = ''
     if (!archivo) return
     setError('')
-    if (usado > LIMITE) return setError('Ya hay muchas fotos guardadas en este computador. Descarga una copia en Configuración → Datos y borra facturas viejas.')
+    if (usado > LIMITE) return setError('Ya hay muchas fotos guardadas en este computador. Descarga una copia en Mantenimiento → Datos y borra facturas viejas.')
     try {
       const imagen = await comprimir(archivo)
       const v = ventas.find((x) => x.id === venta)

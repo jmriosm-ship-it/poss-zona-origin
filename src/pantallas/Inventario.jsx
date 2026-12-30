@@ -75,7 +75,7 @@ export default function Inventario() {
       <div className="cabecera">
         <div>
           <p className="kicker">Todo lo que hay en la tienda</p>
-          <h1 className="titulo">Inventario</h1>
+          <h1 className="titulo">Productos</h1>
           <p className="subtitulo">
             {productos.length} modelos · {unidades} unidades{admin && ` · ${dinero(valorCosto)} a costo`}
           </p>
@@ -134,6 +134,18 @@ export default function Inventario() {
         </div>
       )}
 
+      <div className="filtros">
+        <label className="buscar" style={{ flex: 1 }}>
+          <Icono nombre="buscar" tam={18} />
+          <input placeholder="Buscar por nombre, código o IMEI" value={buscar} onChange={(e) => setBuscar(e.target.value)} />
+        </label>
+        {admin && (
+          <button className="enlace" onClick={() => descargar('plantilla-inventario.csv', PLANTILLA_CSV)}>
+            Descargar plantilla
+          </button>
+        )}
+      </div>
+
       <div className="cat-barra" role="tablist" aria-label="Categorías">
         <button className={!categoria ? 'activo' : ''} onClick={() => setCategoria(null)}>
           Todas <b>{productos.length}</b>
@@ -146,18 +158,6 @@ export default function Inventario() {
       </div>
 
       <div className="panel">
-        <div className="filtros">
-          <label className="buscar" style={{ flex: 1 }}>
-            <Icono nombre="buscar" tam={18} />
-            <input placeholder="Buscar por nombre, código o IMEI" value={buscar} onChange={(e) => setBuscar(e.target.value)} />
-          </label>
-          {admin && (
-            <button className="enlace" onClick={() => descargar('plantilla-inventario.csv', PLANTILLA_CSV)}>
-              Descargar plantilla
-            </button>
-          )}
-        </div>
-
         {lista.length === 0 ? (
           <div className="vacio">
             {q

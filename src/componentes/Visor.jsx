@@ -107,7 +107,7 @@ export default function Visor() {
 
           {visor.tipo === 'legal' && faltan.length > 0 && (
             <div className="aviso-legal sin-imprimir">
-              Faltan datos del titular para que este documento esté completo: {faltan.join(', ')}. Complétalos en Configuración → Negocio. Los textos
+              Faltan datos del titular para que este documento esté completo: {faltan.join(', ')}. Complétalos en Empresa → Negocio. Los textos
               son un modelo y deben ser revisados por un abogado.
             </div>
           )}
