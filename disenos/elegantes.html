@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diseños elegantes</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: #666; padding: 12px; }
+  .elige { position: sticky; top: 0; z-index: 2; display: flex; gap: 8px; padding: 8px 0; background: #666; }
+  .elige button { border: 0; border-radius: 99px; padding: 9px 18px; font: 600 14px 'Segoe UI'; cursor: pointer; background: #888; color: #fff; }
+  .elige button.on { background: #fff; color: #111; }
+  h2 { color: #fff; font-size: 16px; margin: 8px 0; }
+
+  .p { width: 1100px; height: 680px; display: flex; flex-direction: column; overflow: hidden; margin-bottom: 18px; background: var(--fondo); color: var(--texto); border-radius: var(--radio); }
+  .negro, .mixto { --fondo: #0c0c0d; --panel: #151517; --texto: #f2f2f3; --suave: #8d8d93; --linea: rgba(255,255,255,.14); --acento: #fff; --sobre: #0c0c0d; --sel: rgba(255,255,255,.11); --radio: 8px; --titulo: Georgia, 'Times New Roman', serif; }
+  .blanco { --fondo: #fafafa; --panel: #fff; --texto: #111113; --suave: #85858b; --linea: #e2e2e4; --acento: #111113; --sobre: #fff; --sel: #efeff1; --radio: 8px; --titulo: Georgia, 'Times New Roman', serif; }
+  /* mixto: marco negro y zona de trabajo blanca */
+  .mixto .contenido, .mixto .form { background: #fafafa; --panel: #fff; --texto: #111113; --suave: #7c7c82; --linea: #e2e2e4; --sel: #ececee; color: #111113; }
+  header { display: flex; align-items: center; gap: 14px; padding: 16px 26px 12px; border-bottom: 1px solid var(--linea); }
+  header h1 { font: 400 27px var(--titulo); letter-spacing: .5px; margin-right: auto; }
+  header span.marca { font-size: 11px; letter-spacing: 5px; color: var(--suave); }
+  .contenido { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 12px; padding: 16px 26px; }
+  .filtros { display: grid; grid-template-columns: 1fr 1fr 2fr 1.2fr 1fr; gap: 12px; }
+  label { display: block; font-size: 10px; letter-spacing: 1.6px; text-transform: uppercase; color: var(--suave); margin-bottom: 4px; }
+  .in { border: 1px solid var(--linea); border-radius: calc(var(--radio) / 2); background: var(--panel); padding: 8px 12px; font-size: 14px; min-height: 37px; }
+  .tabla { background: var(--panel); border: 1px solid var(--linea); border-radius: var(--radio); overflow: hidden; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th { text-align: left; font-size: 10px; font-weight: 600; letter-spacing: 1.6px; color: var(--suave); padding: 10px 14px; border-bottom: 1px solid var(--linea); }
+  td { padding: 9px 14px; border-bottom: 1px solid var(--linea); }
+  tr:last-child td { border-bottom: 0; }
+  tr.sel td { background: var(--sel); }
+  .d { text-align: right; }
+  .sub { font: 400 16px var(--titulo); display: flex; justify-content: space-between; }
+  .sub small { font: 12px 'Segoe UI'; color: var(--suave); }
+  .pie { display: flex; gap: 14px; align-items: stretch; margin-top: auto; }
+  .obs { flex: 1; }
+  .total { min-width: 260px; text-align: right; border: 1px solid var(--linea); border-radius: var(--radio); background: var(--panel); padding: 8px 18px; }
+  .total b { font: 400 32px var(--titulo); }
+  footer { display: flex; gap: 8px; padding: 12px 26px; border-top: 1px solid var(--linea); }
+  .btn { padding: 9px 18px; border: 1px solid var(--linea); border-radius: calc(var(--radio) / 2); font-size: 13px; font-weight: 600; letter-spacing: .4px; }
+  .btn.ppal { background: var(--acento); border-color: var(--acento); color: var(--sobre); }
+  footer .ppal { margin-left: auto; }
+
+  .producto { flex: 1; min-height: 0; display: flex; }
+  nav { width: 200px; padding: 18px 0; border-right: 1px solid var(--linea); }
+  nav div { padding: 13px 26px; font-size: 14px; color: var(--suave); border-left: 3px solid transparent; }
+  nav div.on { color: var(--texto); border-left-color: var(--acento); background: var(--sel); font-weight: 600; }
+  .form { flex: 1; padding: 22px 30px; display: flex; flex-direction: column; gap: 16px; }
+  .g { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .in.grande { font: 400 28px var(--titulo); padding: 10px 14px; }
+  .gana { display: flex; gap: 46px; padding: 16px 0; border-top: 1px solid var(--linea); border-bottom: 1px solid var(--linea); }
+  .gana b { display: block; font: 400 26px var(--titulo); }
+
+  .producto, .vista-producto { display: none; }
+  body.ver-producto .contenido, body.ver-producto .vista-entrada { display: none; }
+  body.ver-producto .producto { display: flex; }
+  body.ver-producto .vista-producto { display: revert; }
+</style>
+</head>
+<body>
+<div class="elige"><button class="on" data-v="">Entrada de mercancía</button><button data-v="ver-producto">Crear producto</button></div>
+<h2>A · Negro</h2><div class="p negro"></div>
+<h2>B · Blanco</h2><div class="p blanco"></div>
+<h2>C · Negro con el centro blanco</h2><div class="p mixto"></div>
+<script>
+  const fila = (cs, cls = '') => `<tr class="${cls}">${cs.map((c) => `<td${/^\$/.test(c) || /^\d$/.test(c) ? ' class="d"' : ''}>${c}</td>`).join('')}</tr>`
+  const campo = (t, v, cls = '') => `<div><label>${t}</label><div class="in ${cls}">${v}</div></div>`
+  const entradas = [
+    ['E-0041', 'Factura', '730022', '23/12/2026', 'Distribuidora Apple CO', '$9.000.000', 'Pagada'],
+    ['E-0042', 'Remisión', '1991', '26/12/2026', 'Importaciones TyT', '$1.240.000', 'Debe'],
+    ['E-0043', 'Remisión', '64357', '26/12/2026', 'Perfumes del Norte', '$860.000', 'Pagada'],
+    ['E-0044', 'Factura', '18509', '29/12/2026', 'Accesorios El Rey', '$410.000', 'Debe'],
+  ]
+  const detalle = [
+    ['0001', 'iPhone 13 128GB Negro', '4', '$1.500.000', '$6.000.000'],
+    ['0002', 'iPhone 13 128GB Azul', '2', '$1.500.000', '$3.000.000'],
+  ]
+  const html = `
+    <header><h1><span class="vista-entrada">Entrada de mercancía</span><span class="vista-producto">Nuevo producto</span></h1><span class="marca">ZONA ORIGINALS</span></header>
+    <div class="contenido">
+      <div class="filtros">${campo('Fecha inicial', '01/12/2026')}${campo('Fecha final', '29/12/2026')}${campo('Proveedor', 'Todos')}${campo('Tipo de documento', 'Todos')}${campo('No. documento', '')}</div>
+      <div class="tabla"><table><tr><th>ENTRADA</th><th>TIPO</th><th>No. DCTO</th><th>FECHA</th><th>PROVEEDOR</th><th class="d">TOTAL</th><th>PAGO</th></tr>${entradas.map((e, i) => fila(e, i ? '' : 'sel')).join('')}</table></div>
+      <div class="sub">Detalle de la entrada E-0041 <small>2 registros · 6 unidades</small></div>
+      <div class="tabla"><table><tr><th>CÓDIGO</th><th>DESCRIPCIÓN</th><th class="d">UNID</th><th class="d">COSTO</th><th class="d">TOTAL</th></tr>${detalle.map((d) => fila(d)).join('')}</table></div>
+      <div class="pie"><div class="obs">${campo('Observación', 'Llegó completo')}</div><div class="total"><label>Total entrada</label><b>$9.000.000</b></div></div>
+    </div>
+    <div class="producto">
+      <nav><div class="on">Precios</div><div>Características</div><div>Variantes y stock</div><div>IMEI / Seriales</div><div>Historial</div></nav>
+      <div class="form">
+        ${campo('Nombre / modelo', 'iPhone 13 128GB')}
+        <div class="g">${campo('Proveedor', 'Distribuidora Apple CO')}${campo('Categoría', 'iPhone')}</div>
+        <div class="g">${campo('Costo', '$1.500.000', 'grande')}${campo('Precio de venta', '$1.850.000', 'grande')}</div>
+        <div class="gana"><div><label>Ganancia por unidad</label><b>$350.000</b></div><div><label>Margen</label><b>23 %</b></div><div><label>En tienda</label><b>3</b></div></div>
+      </div>
+    </div>
+    <footer class="vista-entrada" style="display:none"></footer>
+    <footer><span class="btn vista-entrada">Modificar</span><span class="btn vista-entrada">Anular</span><span class="btn vista-entrada">Marcar pagada</span><span class="btn vista-entrada">Imprimir</span><span class="btn vista-producto">Clonar</span><span class="btn">Cerrar</span><span class="btn ppal"><span class="vista-entrada">+ Nueva entrada</span><span class="vista-producto">Guardar producto</span></span></footer>`
+  document.querySelectorAll('.p').forEach((p) => { p.innerHTML = html; p.querySelector('footer').remove() })
+  document.querySelectorAll('[data-v]').forEach((b) => (b.onclick = () => {
+    document.body.className = b.dataset.v
+    document.querySelectorAll('[data-v]').forEach((x) => x.classList.toggle('on', x === b))
+  }))
+  const ajustar = () => document.querySelectorAll('.p').forEach((p) => (p.style.zoom = Math.min(1, (document.documentElement.clientWidth - 24) / 1100)))
+  addEventListener('resize', ajustar); ajustar()
+</script>
+</body>
+</html>

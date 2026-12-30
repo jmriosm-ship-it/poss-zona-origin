@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diseños de Empleados</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: #666; padding: 12px; }
+  h2.t { color: #fff; font-size: 16px; margin: 8px 0; }
+  .p { width: 1100px; height: 660px; padding: 22px 40px; margin-bottom: 18px; border-radius: 10px; background: radial-gradient(circle at 50% 45%, #3b3c41 0%, #1b1c1f 55%, #0d0d0f 100%); }
+  .v { height: 100%; display: flex; flex-direction: column; border-radius: 10px; overflow: hidden; background: #fafafa; color: #111113; box-shadow: 0 30px 80px rgba(0,0,0,.55); }
+  .cab, .pie { display: flex; align-items: center; gap: 8px; padding: 11px 20px; border-bottom: 1px solid #e2e2e4; }
+  .pie { border: 0; border-top: 1px solid #e2e2e4; }
+  .cab b { font: 400 24px Georgia, serif; margin-right: auto; }
+  .cab i { font-style: normal; font-size: 11px; letter-spacing: 5px; color: #8b8b91; margin-right: 10px; }
+  .negra .cab, .negra .pie { background: #0c0c0d; color: #fff; border-color: #0c0c0d; }
+  .btn { padding: 8px 16px; border: 1px solid #dcdce0; border-radius: 6px; font-size: 13px; font-weight: 600; background: #fff; color: #111; }
+  .btn.n { background: #111113; border-color: #111113; color: #fff; }
+  .negra .pie .btn { background: transparent; border-color: rgba(255,255,255,.22); color: #fff; }
+  .negra .pie .btn.n { background: #fff; color: #111; }
+  .pie .der { margin-left: auto; }
+  .cuerpo { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; padding: 14px 20px; }
+  .in { border: 1px solid #e2e2e4; border-radius: 6px; background: #fff; padding: 9px 12px; font-size: 14px; color: #85858b; }
+  .caja { background: #fff; border: 1px solid #e2e2e4; border-radius: 8px; overflow: hidden; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th { text-align: left; font-size: 10px; letter-spacing: 1.6px; color: #7c7c82; padding: 9px 12px; border-bottom: 1px solid #e2e2e4; }
+  td { padding: 9px 12px; border-bottom: 1px solid #ececee; }
+  tr.sel td { background: #e9e9ec; }
+  .debe { padding: 2px 9px; border-radius: 99px; background: #fff4e0; color: #8a5a00; font-size: 12px; font-weight: 700; }
+  h3 { font: 400 16px Georgia, serif; }
+  label { display: block; font-size: 10px; letter-spacing: 1.6px; text-transform: uppercase; color: #85858b; margin-bottom: 3px; }
+  .nums { display: flex; gap: 10px; }
+  .nums div { flex: 1; background: #fff; border: 1px solid #e2e2e4; border-radius: 8px; padding: 10px 14px; }
+  .nums b { font: 400 24px Georgia, serif; }
+  .dos { flex: 1; min-height: 0; display: flex; }
+  .lista { width: 290px; background: #0c0c0d; color: #fff; overflow: hidden; }
+  .lista .in { margin: 12px; background: #1b1b1e; border-color: #2c2c30; }
+  .item { display: flex; gap: 10px; align-items: center; padding: 10px 16px; border-left: 3px solid transparent; }
+  .item.on { background: rgba(255,255,255,.1); border-left-color: #fff; }
+  .item small { display: block; color: #8d8d93; font-size: 12px; }
+  .ini { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: #fff; color: #111; font-weight: 700; font-size: 13px; }
+  .ini.g { width: 62px; height: 62px; font-size: 21px; background: #111113; color: #fff; }
+  .datos { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+  .rej { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; align-content: start; }
+  .card { background: #fff; border: 1px solid #e2e2e4; border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+  .card.sel { border: 2px solid #111113; }
+  .card .top { display: flex; gap: 10px; align-items: center; }
+  .card small { color: #85858b; display: block; }
+  .card .f { display: flex; justify-content: space-between; border-top: 1px solid #ececee; padding-top: 8px; font-size: 13px; }
+  .tabs { display: flex; gap: 6px; }
+  .tabs span { padding: 7px 16px; border-radius: 99px; border: 1px solid #dcdce0; font-size: 13px; font-weight: 600; }
+  .tabs span.on { background: #111113; border-color: #111113; color: #fff; }
+  .cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+  .cal div { background: #fff; border: 1px solid #e2e2e4; border-radius: 6px; padding: 4px 8px; font-size: 11px; color: #85858b; height: 36px; display: flex; justify-content: space-between; }
+  .cal div b { color: #111113; align-self: flex-end; }
+  .cal div.hoy { border: 2px solid #111113; }
+</style>
+</head>
+<body>
+<h2 class="t">Empleados 1 · Lista y detalle abajo (igual que Clientes)</h2><div class="p" id="uno"></div>
+<h2 class="t">Empleados 2 · Nombres a un lado y ficha con calendario</h2><div class="p" id="dos"></div>
+<h2 class="t">Empleados 3 · Tarjetas</h2><div class="p" id="tres"></div>
+<script>
+  const es = [
+    ['LA', 'Laura', 'Trabajador', 7, '$2.310.000', 96, '$28.400.000', '$150.000', '$60.000'],
+    ['YU', 'Yurani', 'Trabajador', 5, '$1.120.000', 81, '$22.750.000', '$150.000', ''],
+    ['JE', 'Jesús', 'Administrador', 2, '$1.980.000', 23, '$14.100.000', '', ''],
+  ]
+  const cab = '<div class="cab"><b>Empleados</b><i>ZONA ORIGINALS</i>✕</div>'
+  const pie = '<div class="pie"><span class="btn">Registrar consumo</span><span class="btn">Pagar sueldo</span><span class="btn">Cambiar cupo</span><span class="btn der">Cerrar</span><span class="btn n">+ Nuevo empleado</span></div>'
+  const tabs = '<div class="tabs"><span class="on">Calendario</span><span>Cupo y pagos</span><span>Cajas que abrió</span></div>'
+  const cajas = '<div class="caja"><table><tr><th>CAJA</th><th>ABIERTA</th><th>EMPEZÓ CON</th><th>CERRADA</th><th>TERMINÓ CON</th></tr><tr><td>Caja 1</td><td>29/12 8:02</td><td>$200.000</td><td>Abierta</td><td>—</td></tr><tr><td>Caja 1</td><td>28/12 8:05</td><td>$200.000</td><td>28/12 19:10</td><td>$1.450.000</td></tr></table></div>'
+  const cal = '<div class="cal">' + Array.from({ length: 31 }, (_, n) => '<div class="' + (n === 28 ? 'hoy' : '') + '">' + (n + 1) + (n < 29 && n % 7 !== 3 ? '<b>' + (2 + (n * 5) % 9) + '</b>' : '') + '</div>').join('') + '</div>'
+  const sacado = (d) => (d ? '<span class="debe">' + d + '</span>' : '—')
+
+  uno.innerHTML = '<div class="v">' + cab + '<div class="cuerpo"><div class="caja"><table><tr><th>EMPLEADO</th><th>CARGO</th><th>VENTAS HOY</th><th>VENDIDO HOY</th><th>VENTAS MES</th><th>VENDIDO MES</th><th>CUPO</th><th>HA SACADO</th></tr>' + es.map((e, i) => '<tr class="' + (i ? '' : 'sel') + '"><td><b>' + e[1] + '</b></td><td>' + e[2] + '</td><td>' + e[3] + '</td><td><b>' + e[4] + '</b></td><td>' + e[5] + '</td><td><b>' + e[6] + '</b></td><td>' + (e[7] || '—') + '</td><td>' + sacado(e[8]) + '</td></tr>').join('') + '</table></div><h3>Cajas que abrió o cerró Laura</h3>' + cajas + '<div>' + tabs.replace('class="on">Calendario', '>Calendario').replace('<span>Cajas', '<span class="on">Cajas') + '</div></div>' + pie + '</div>'
+
+  dos.innerHTML = '<div class="v negra">' + cab + '<div class="dos"><div class="lista"><div class="in">🔍 Buscar empleado</div>' + es.map((e, i) => '<div class="item ' + (i ? '' : 'on') + '"><span class="ini">' + e[0] + '</span><div><b>' + e[1] + '</b><small>' + e[2] + ' · hoy ' + e[4] + '</small></div></div>').join('') + '</div><div class="cuerpo"><div style="display:flex;gap:12px;align-items:center"><span class="ini g" style="width:46px;height:46px;font-size:16px">LA</span><h3 style="font-size:24px">Laura</h3></div><div class="nums"><div><label>Hoy · 7 ventas</label><b>$2.310.000</b></div><div><label>Mes · 96 ventas</label><b>$28.400.000</b></div><div><label>Cupo</label><b>$150.000</b></div><div><label>Ha sacado</label><b>$60.000</b></div></div>' + tabs + cal + '</div></div>' + pie + '</div>'
+
+  tres.innerHTML = '<div class="v">' + cab + '<div class="cuerpo"><div class="nums"><div><label>Vendido hoy</label><b>$5.410.000</b></div><div><label>Vendido en el mes</label><b>$65.250.000</b></div><div><label>Sin descontar de cupos</label><b>$60.000</b></div></div><div class="rej">' + es.map((e, i) => '<div class="card ' + (i ? '' : 'sel') + '"><div class="top"><span class="ini g" style="width:44px;height:44px;font-size:15px">' + e[0] + '</span><div><b>' + e[1] + '</b><small>' + e[2] + '</small></div></div><div class="f"><span>Hoy · ' + e[3] + ' ventas</span><b>' + e[4] + '</b></div><div class="f"><span>Mes · ' + e[5] + ' ventas</span><b>' + e[6] + '</b></div><div class="f"><span>Ha sacado</span>' + sacado(e[8]) + '</div></div>').join('') + '</div></div>' + pie + '</div>'
+
+  const ajustar = () => document.querySelectorAll('.p').forEach((p) => (p.style.zoom = Math.min(1, (document.documentElement.clientWidth - 24) / 1100)))
+  addEventListener('resize', ajustar); ajustar()
+</script>
+</body>
+</html>

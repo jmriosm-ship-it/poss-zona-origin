@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diseños de crear producto</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: #555; padding: 12px; }
+  h2 { color: #fff; font-size: 16px; margin: 6px 0 8px; }
+  .p { width: 1100px; height: 660px; display: flex; flex-direction: column; border-radius: 12px; overflow: hidden; margin-bottom: 16px; color: #eee;
+    background: radial-gradient(circle at 55% 45%, #3b3c41 0%, #1b1c1f 55%, #0d0d0f 100%); }
+  header { display: flex; align-items: center; gap: 8px; padding: 12px 16px; border-bottom: 1px solid rgba(255,255,255,.1); }
+  header b { font-size: 19px; margin-right: auto; }
+  .btn { padding: 8px 14px; border: 0; border-radius: 9px; background: rgba(255,255,255,.1); color: #fff; font: 600 13px 'Segoe UI'; cursor: pointer; }
+  .btn small { opacity: .6; margin-right: 6px; font-family: monospace; }
+  .btn.blanco { background: #fff; color: #111; }
+  .cuerpo { flex: 1; display: flex; min-height: 0; }
+  nav { width: 190px; padding: 12px; display: flex; flex-direction: column; gap: 4px; background: rgba(0,0,0,.35); }
+  nav button { text-align: left; padding: 13px 14px; border: 0; border-radius: 10px; background: none; color: #ccc; font: 600 15px 'Segoe UI'; cursor: pointer; }
+  nav button.on { background: #fff; color: #111; }
+  .form { flex: 1; padding: 20px 26px; overflow: auto; }
+  .g { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+  label { display: block; font-size: 11px; letter-spacing: .8px; text-transform: uppercase; color: #a9a9af; margin-bottom: 5px; }
+  .in { padding: 10px 12px; border-radius: 9px; background: #f3f3f4; color: #111; font-size: 15px; min-height: 40px; white-space: nowrap; overflow: hidden; }
+  .in.grande { font-size: 24px; font-weight: 800; }
+  .caja { border: 1px solid rgba(255,255,255,.14); border-radius: 12px; padding: 14px; margin-bottom: 14px; }
+  .caja h3 { font-size: 14px; margin-bottom: 10px; }
+  .gana { display: flex; gap: 30px; padding: 14px 18px; border-radius: 12px; background: rgba(125,217,154,.12); color: #9be3b0; }
+  .gana b { display: block; font-size: 22px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th { text-align: left; font-size: 11px; letter-spacing: 1px; padding: 9px 10px; background: #34353a; }
+  td { padding: 10px; border-bottom: 1px solid rgba(255,255,255,.1); }
+  .check { font-size: 14px; margin: 6px 0; }
+
+  /* 2: pestañas arriba y resumen al lado */
+  .tabs { display: flex; gap: 6px; margin-bottom: 18px; }
+  .tabs button { border: 0; padding: 9px 18px; border-radius: 99px; background: rgba(255,255,255,.09); color: #eee; font: 600 14px 'Segoe UI'; cursor: pointer; }
+  .tabs button.on { background: #fff; color: #111; }
+  aside { width: 260px; margin: 14px; padding: 18px; border-radius: 14px; background: #fff; color: #111; display: flex; flex-direction: column; gap: 10px; }
+  aside .precio { font-size: 34px; font-weight: 800; }
+  aside .f { display: flex; justify-content: space-between; border-bottom: 1px solid #e4e4e6; padding: 7px 0; font-size: 14px; }
+  [data-sec] { display: none; } [data-sec].on { display: block; }
+
+  /* 3: todo en una pantalla */
+  .todo { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding: 16px; align-content: start; }
+  .todo .caja { margin: 0; }
+  .todo .g { gap: 10px; margin-bottom: 10px; }
+  .todo .ancho { grid-column: 1 / -1; }
+</style>
+</head>
+<body>
+<h2>Crear producto 1 · Menú al lado (como el de la foto) — puedes tocar las pestañas</h2>
+<div class="p" id="uno"></div>
+<h2>Crear producto 2 · Pestañas arriba y resumen al lado</h2>
+<div class="p" id="dos"></div>
+<h2>Crear producto 3 · Todo en una sola pantalla</h2>
+<div class="p" id="tres"></div>
+<script>
+  const campo = (t, v, cls = '') => `<div><label>${t}</label><div class="in ${cls}">${v}</div></div>`
+  const g = (...c) => `<div class="g">${c.join('')}</div>`
+  const nombre = campo('Nombre / modelo', 'iPhone 13 128GB')
+  const precios = g(campo('Costo (lo que te costó)', '$1.500.000', 'grande'), campo('Precio de venta', '$1.850.000', 'grande'))
+  const gana = '<div class="gana"><div>Ganancia por unidad<b>$350.000</b></div><div>Margen<b>23 %</b></div></div>'
+  const carac = g(campo('Categoría', 'iPhone ▾'), campo('Marca', 'Apple')) + g(campo('Condición', 'Nuevo ▾'), campo('Garantía (días)', '90')) + g(campo('Proveedor', 'Elegir proveedor ▾')) + '<div class="check">☑ Controlar cada equipo por IMEI / serial</div>'
+  const stock = '<table><tr><th>CAPACIDAD</th><th>COLOR</th><th>CÓDIGO DE BARRAS</th><th>STOCK</th><th>MÍNIMO</th></tr><tr><td>128GB</td><td>Negro</td><td>7501234567890</td><td>2</td><td>1</td></tr><tr><td>128GB</td><td>Azul</td><td>7501234567906</td><td>1</td><td>1</td></tr></table><p style="margin-top:12px"><span class="btn">+ Agregar variante</span></p>'
+  const imeis = '<table><tr><th>IMEI / SERIAL</th><th>VARIANTE</th><th>ESTADO</th></tr><tr><td>356789104523871</td><td>128GB Negro</td><td>En tienda</td></tr><tr><td>356789104523889</td><td>128GB Negro</td><td>En tienda</td></tr><tr><td>356789104523897</td><td>128GB Azul</td><td>En tienda</td></tr></table>'
+  const hist = '<table><tr><th>FECHA</th><th>MOVIMIENTO</th><th>CANT</th></tr><tr><td>28/12</td><td>Compra a proveedor</td><td>+2</td></tr><tr><td>29/12</td><td>Venta C1-00063</td><td>-1</td></tr></table>'
+  const secciones = [['Precios', nombre + '<div style="height:14px"></div>' + precios + gana], ['Características', carac], ['Variantes y stock', stock], ['IMEI / Seriales', imeis], ['Historial', hist]]
+  const botones = secciones.map(([t], i) => `<button class="${i ? '' : 'on'}" data-i="${i}">${t}</button>`).join('')
+  const paginas = secciones.map(([t, h], i) => `<div data-sec="${i}" class="${i ? '' : 'on'}">${h}</div>`).join('')
+  const cab = (t) => `<header><b>${t}</b><span class="btn">Clonar</span><span class="btn">✕ Cerrar <small>Esc</small></span><span class="btn blanco">Guardar producto</span></header>`
+
+  uno.innerHTML = cab('Nuevo producto') + `<div class="cuerpo"><nav>${botones}</nav><div class="form">${paginas}</div></div>`
+  dos.innerHTML = cab('Nuevo producto') + `<div class="cuerpo"><div class="form"><div class="tabs">${botones}</div>${paginas}</div><aside><b>iPhone 13 128GB</b><span style="color:#777;font-size:13px">iPhone · Apple · Nuevo</span><div class="precio">$1.850.000</div><div class="f"><span>Costo</span><b>$1.500.000</b></div><div class="f"><span>Ganancia</span><b>$350.000</b></div><div class="f"><span>Unidades</span><b>3</b></div><div class="f"><span>Garantía</span><b>90 días</b></div></aside></div>`
+  tres.innerHTML = cab('Nuevo producto') + `<div class="todo"><div class="caja ancho">${nombre}</div><div class="caja"><h3>Precios</h3>${precios}${gana}</div><div class="caja"><h3>Características</h3>${carac}</div><div class="caja ancho"><h3>Variantes y stock</h3>${stock}</div></div>`
+
+  document.querySelectorAll('[data-i]').forEach((b) => (b.onclick = () => {
+    const p = b.closest('.p')
+    p.querySelectorAll('[data-i]').forEach((x) => x.classList.toggle('on', x === b))
+    p.querySelectorAll('[data-sec]').forEach((x) => x.classList.toggle('on', x.dataset.sec === b.dataset.i))
+  }))
+  const ajustar = () => document.querySelectorAll('.p').forEach((p) => (p.style.zoom = Math.min(1, (document.documentElement.clientWidth - 24) / 1100)))
+  addEventListener('resize', ajustar); ajustar()
+</script>
+</body>
+</html>

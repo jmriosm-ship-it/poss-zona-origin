@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diseños de cliente nuevo</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: #666; padding: 12px; }
+  h2.t { color: #fff; font-size: 16px; margin: 8px 0; }
+  .p { width: 1100px; height: 640px; display: grid; place-items: center; margin-bottom: 18px; border-radius: 10px; background: radial-gradient(circle at 50% 45%, #3b3c41 0%, #1b1c1f 55%, #0d0d0f 100%); }
+  .v { width: 760px; display: flex; flex-direction: column; border-radius: 10px; overflow: hidden; background: #fafafa; color: #111113; border: 1px solid #000; box-shadow: 0 30px 80px rgba(0,0,0,.55); }
+  .cab, .pie { display: flex; align-items: center; gap: 8px; padding: 12px 22px; }
+  .cab { border-bottom: 1px solid #e2e2e4; }
+  .pie { border-top: 1px solid #e2e2e4; }
+  .cab b { font: 400 24px Georgia, serif; margin-right: auto; }
+  .cab i { font-style: normal; font-size: 11px; letter-spacing: 5px; color: #8b8b91; margin-right: 10px; }
+  .negra .cab, .negra .pie { background: #0c0c0d; color: #fff; border-color: #0c0c0d; }
+  .btn { padding: 9px 18px; border: 1px solid #dcdce0; border-radius: 6px; font-size: 13px; font-weight: 600; background: #fff; color: #111; }
+  .btn.n { background: #111113; border-color: #111113; color: #fff; }
+  .negra .pie .btn { background: transparent; border-color: rgba(255,255,255,.22); color: #fff; }
+  .negra .pie .btn.n { background: #fff; color: #111; }
+  .pie .der { margin-left: auto; }
+  .cuerpo { padding: 20px 24px; display: flex; flex-direction: column; gap: 14px; }
+  .g { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  label { display: block; font-size: 10px; letter-spacing: 1.6px; text-transform: uppercase; color: #85858b; margin-bottom: 4px; }
+  .in { border: 1px solid #dcdce0; border-radius: 6px; background: #fff; padding: 10px 12px; font-size: 14px; color: #a3a3a9; min-height: 40px; }
+  .in.grande { font: 400 22px Georgia, serif; }
+  .ok { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 8px; background: #efeff1; font-size: 13px; line-height: 1.45; }
+  .ok u { font-weight: 600; }
+  h4 { font: 400 16px Georgia, serif; border-bottom: 1px solid #e2e2e4; padding-bottom: 6px; }
+
+  .lado { display: flex; }
+  .foto { width: 230px; background: #0c0c0d; color: #fff; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 30px 18px; text-align: center; }
+  .foto span.c { width: 96px; height: 96px; border-radius: 50%; background: #fff; color: #111; display: grid; place-items: center; font: 400 34px Georgia, serif; }
+  .foto b { font: 400 19px Georgia, serif; }
+  .foto small { color: #8d8d93; }
+  .lado .cuerpo { flex: 1; }
+</style>
+</head>
+<body>
+<h2 class="t">Cliente nuevo 1 · Sencillo, en blanco</h2><div class="p" id="uno"></div>
+<h2 class="t">Cliente nuevo 2 · Negro con el centro blanco, por secciones</h2><div class="p" id="dos"></div>
+<h2 class="t">Cliente nuevo 3 · Con tarjeta del cliente al lado</h2><div class="p" id="tres"></div>
+<script>
+  const c = (t, v, cls = '') => `<div><label>${t}</label><div class="in ${cls}">${v}</div></div>`
+  const g = (a, b) => `<div class="g">${a}${b}</div>`
+  const nombre = c('Nombre completo *', 'Ej: Andrea Martínez', 'grande')
+  const ids = g(c('Cédula', 'Para créditos y garantías'), c('Teléfono', '300 123 4567'))
+  const contacto = g(c('WhatsApp', 'Para avisarle las cuotas'), c('Correo', 'correo@ejemplo.com'))
+  const nota = c('Nota', 'Modelo favorito, gustos…')
+  const ok = '<div class="ok">☐<div>El cliente fue informado y <b>autorizó</b> el tratamiento de sus datos (Ley 1581 de 2012). <u>Ver texto</u></div></div>'
+  const cab = '<div class="cab"><b>Nuevo cliente</b><i>ZONA ORIGINALS</i>✕</div>'
+  const pie = '<div class="pie"><span class="btn der">Cancelar</span><span class="btn n">Guardar cliente</span></div>'
+
+  uno.innerHTML = `<div class="v">${cab}<div class="cuerpo">${nombre}${ids}${contacto}${nota}${ok}</div>${pie}</div>`
+  dos.innerHTML = `<div class="v negra">${cab}<div class="cuerpo"><h4>Datos del cliente</h4>${nombre}${ids}<h4>Cómo contactarlo</h4>${contacto}${nota}${ok}</div>${pie}</div>`
+  tres.innerHTML = `<div class="v" style="width:900px">${cab}<div class="lado"><div class="foto"><span class="c">AM</span><b>Andrea Martínez</b><small>Se va llenando mientras escribes</small><small>0 compras · 0 puntos</small></div><div class="cuerpo">${c('Nombre completo *', 'Andrea Martínez', 'grande')}${ids}${contacto}${nota}${ok}</div></div>${pie}</div>`
+
+  const ajustar = () => document.querySelectorAll('.p').forEach((p) => (p.style.zoom = Math.min(1, (document.documentElement.clientWidth - 24) / 1100)))
+  addEventListener('resize', ajustar); ajustar()
+</script>
+</body>
+</html>

@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diseños de Entradas y salidas</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: #666; padding: 12px; }
+  h2.t { color: #fff; font-size: 16px; margin: 8px 0; }
+  .p { width: 1100px; height: 660px; padding: 22px 40px; margin-bottom: 18px; border-radius: 10px; background: radial-gradient(circle at 50% 45%, #3b3c41 0%, #1b1c1f 55%, #0d0d0f 100%); }
+  .v { height: 100%; display: flex; flex-direction: column; border-radius: 10px; overflow: hidden; background: #fafafa; color: #111113; box-shadow: 0 30px 80px rgba(0,0,0,.55); }
+  .cab, .pie { display: flex; align-items: center; gap: 8px; padding: 11px 20px; border-bottom: 1px solid #e2e2e4; }
+  .pie { border: 0; border-top: 1px solid #e2e2e4; }
+  .cab b { font: 400 24px Georgia, serif; margin-right: auto; }
+  .cab i { font-style: normal; font-size: 11px; letter-spacing: 5px; color: #8b8b91; margin-right: 10px; }
+  .negra .cab, .negra .pie { background: #0c0c0d; color: #fff; border-color: #0c0c0d; }
+  .btn { padding: 8px 16px; border: 1px solid #dcdce0; border-radius: 6px; font-size: 13px; font-weight: 600; background: #fff; color: #111; }
+  .btn.n { background: #111113; border-color: #111113; color: #fff; }
+  .negra .pie .btn { background: transparent; border-color: rgba(255,255,255,.22); color: #fff; }
+  .negra .pie .btn.n { background: #fff; color: #111; }
+  .pie .der { margin-left: auto; }
+  .cuerpo { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; padding: 14px 20px; }
+  .in { border: 1px solid #e2e2e4; border-radius: 6px; background: #fff; padding: 9px 12px; font-size: 14px; color: #85858b; }
+  .caja { background: #fff; border: 1px solid #e2e2e4; border-radius: 8px; overflow: hidden; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th { text-align: left; font-size: 10px; letter-spacing: 1.6px; color: #7c7c82; padding: 9px 12px; border-bottom: 1px solid #e2e2e4; }
+  td { padding: 9px 12px; border-bottom: 1px solid #ececee; }
+  tr.sel td { background: #e9e9ec; }
+  .debe { padding: 2px 9px; border-radius: 99px; background: #fff4e0; color: #8a5a00; font-size: 12px; font-weight: 700; }
+  h3 { font: 400 16px Georgia, serif; }
+  label { display: block; font-size: 10px; letter-spacing: 1.6px; text-transform: uppercase; color: #85858b; margin-bottom: 3px; }
+  .nums { display: flex; gap: 10px; }
+  .nums div { flex: 1; background: #fff; border: 1px solid #e2e2e4; border-radius: 8px; padding: 10px 14px; }
+  .nums b { font: 400 24px Georgia, serif; }
+  .dos { flex: 1; min-height: 0; display: flex; }
+  .lista { width: 290px; background: #0c0c0d; color: #fff; overflow: hidden; }
+  .lista .in { margin: 12px; background: #1b1b1e; border-color: #2c2c30; }
+  .item { display: flex; gap: 10px; align-items: center; padding: 10px 16px; border-left: 3px solid transparent; }
+  .item.on { background: rgba(255,255,255,.1); border-left-color: #fff; }
+  .item small { display: block; color: #8d8d93; font-size: 12px; }
+  .ini { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: #fff; color: #111; font-weight: 700; font-size: 13px; }
+  .ini.g { width: 62px; height: 62px; font-size: 21px; background: #111113; color: #fff; }
+  .datos { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+  .rej { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; align-content: start; }
+  .card { background: #fff; border: 1px solid #e2e2e4; border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+  .card.sel { border: 2px solid #111113; }
+  .card .top { display: flex; gap: 10px; align-items: center; }
+  .card small { color: #85858b; display: block; }
+  .card .f { display: flex; justify-content: space-between; border-top: 1px solid #ececee; padding-top: 8px; font-size: 13px; }
+  .tipo { display: flex; gap: 8px; }
+  .tipo span { flex: 1; text-align: center; padding: 12px; border-radius: 8px; border: 1px solid #dcdce0; background: #fff; font-weight: 700; }
+  .tipo span.on { background: #111113; border-color: #111113; color: #fff; }
+  .form { display: grid; grid-template-columns: 2fr 1.2fr .7fr 2fr auto; gap: 10px; align-items: end; }
+  .ent, .sal { padding: 2px 10px; border-radius: 99px; font-size: 12px; font-weight: 700; }
+  .ent { background: #e6f4ea; color: #1d6b3a; } .sal { background: #fff4e0; color: #8a5a00; }
+  .col { flex: 1; min-width: 0; }
+</style>
+</head>
+<body>
+<h2 class="t">Entradas y salidas 1 · Formulario arriba y lista abajo</h2><div class="p" id="uno"></div>
+<h2 class="t">Entradas y salidas 2 · Formulario a un lado y lista al otro</h2><div class="p" id="dos"></div>
+<h2 class="t">Entradas y salidas 3 · Solo la lista, y se registra con un botón</h2><div class="p" id="tres"></div>
+<script>
+  const ms = [
+    ['29/12 10:32', 'sal', 'iPhone 13 128GB Negro', 1, 'Garantía: se envió al proveedor', 'Jesús'],
+    ['29/12 9:10', 'ent', 'Cargador 20W Blanco', 5, 'Conteo de inventario', 'Laura'],
+    ['28/12 17:45', 'sal', 'Forro iPhone 15 Rosa', 1, 'Se dañó', 'Yurani'],
+    ['27/12 12:05', 'sal', 'Perfume Lattafa Asad', 1, 'Regalo a cliente', 'Jesús'],
+  ]
+  const chip = (t) => '<span class="' + t + '">' + (t === 'ent' ? 'Entrada' : 'Salida') + '</span>'
+  const tabla = (conQuien) => '<div class="caja"><table><tr><th>FECHA</th><th>TIPO</th><th>PRODUCTO</th><th>CANT</th><th>MOTIVO</th>' + (conQuien ? '<th>QUIÉN</th>' : '') + '</tr>' + ms.map((m, i) => '<tr class="' + (i ? '' : 'sel') + '"><td>' + m[0] + '</td><td>' + chip(m[1]) + '</td><td><b>' + m[2] + '</b></td><td>' + m[3] + '</td><td>' + m[4] + '</td>' + (conQuien ? '<td>' + m[5] + '</td>' : '') + '</tr>').join('') + '</table></div>'
+  const c = (t, v) => '<div><label>' + t + '</label><div class="in">' + v + '</div></div>'
+  const tipo = '<div class="tipo"><span class="on">− Salida</span><span>+ Entrada</span></div>'
+  const prod = c('Producto', 'Escanea o elige'), vari = c('Variante', '128GB Negro · hay 2'), cant = c('Cantidad', '1'), mot = c('Motivo', 'Ej. se dañó, regalo, conteo')
+  const cab = '<div class="cab"><b>Entradas y salidas</b><i>ZONA ORIGINALS</i>✕</div>'
+  const filtros = '<div class="g4" style="display:grid;grid-template-columns:1fr 1fr 1fr 2fr;gap:10px">' + c('Desde', 'dd/mm/aaaa') + c('Hasta', 'dd/mm/aaaa') + c('Tipo', 'Todos') + c('Buscar', 'Producto o motivo') + '</div>'
+
+  uno.innerHTML = '<div class="v">' + cab + '<div class="cuerpo">' + tipo + '<div class="form">' + prod + vari + cant + mot + '<span class="btn n" style="padding:11px 18px">Registrar</span></div><h3>Movimientos</h3>' + tabla(true) + '</div><div class="pie"><span class="btn der">Cerrar</span></div></div>'
+  dos.innerHTML = '<div class="v negra">' + cab + '<div class="dos"><div class="cuerpo" style="flex:none;width:330px;border-right:1px solid #e2e2e4;gap:12px">' + tipo + prod + vari + cant + mot + '<span class="btn n" style="text-align:center;padding:13px">Registrar salida</span></div><div class="cuerpo col"><h3>Movimientos</h3>' + tabla(false) + '</div></div><div class="pie"><span class="btn der">Cerrar</span></div></div>'
+  tres.innerHTML = '<div class="v">' + cab + '<div class="cuerpo">' + filtros + tabla(true) + '<div class="nums" style="margin-top:auto"><div><label>Entraron este mes</label><b>5</b></div><div><label>Salieron este mes</label><b>3</b></div></div></div><div class="pie"><span class="btn der">Cerrar</span><span class="btn">+ Nueva entrada</span><span class="btn n">− Nueva salida</span></div></div>'
+
+  const ajustar = () => document.querySelectorAll('.p').forEach((p) => (p.style.zoom = Math.min(1, (document.documentElement.clientWidth - 24) / 1100)))
+  addEventListener('resize', ajustar); ajustar()
+</script>
+</body>
+</html>

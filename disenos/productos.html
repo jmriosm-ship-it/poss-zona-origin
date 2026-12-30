@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diseños de Productos</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: #555; padding: 12px; }
+  h2 { color: #fff; font-size: 16px; margin: 6px 0 8px; }
+  .p { width: 1100px; height: 680px; display: flex; flex-direction: column; gap: 12px; padding: 20px; border-radius: 10px; overflow: hidden; margin-bottom: 14px; color: #eee;
+    background: radial-gradient(circle at 50% 45%, #3b3c41 0%, #1b1c1f 55%, #0d0d0f 100%); }
+  .cab { display: flex; align-items: center; gap: 10px; }
+  .cab div { margin-right: auto; }
+  h1 { font-size: 30px; }
+  .gris { color: #a9a9af; font-size: 13px; }
+  .btn { padding: 9px 16px; border-radius: 9px; background: rgba(255,255,255,.1); font-weight: 600; font-size: 14px; }
+  .btn.blanco { background: #fff; color: #111; }
+  .busca { padding: 12px 16px; border-radius: 10px; background: #f3f3f4; color: #777; }
+  .cats { display: flex; gap: 8px; }
+  .cats span { padding: 8px 16px; border-radius: 99px; background: rgba(255,255,255,.09); font-weight: 600; font-size: 14px; }
+  .cats span.on { background: #fff; color: #111; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; background: rgba(0,0,0,.22); border-radius: 10px; overflow: hidden; }
+  th { text-align: left; font-size: 12px; letter-spacing: 1px; padding: 11px 14px; background: #34353a; }
+  td { padding: 12px 14px; border-bottom: 1px solid rgba(255,255,255,.08); }
+  td small { display: block; color: #a9a9af; }
+  .ok, .bajo, .no { padding: 3px 10px; border-radius: 99px; font-size: 12px; font-weight: 700; }
+  .ok { background: #1d4a2a; color: #9be3b0; } .bajo { background: #5a4210; color: #ffd27a; } .no { background: #5a1f1c; color: #ffaaa3; }
+
+  /* 2: tarjetas */
+  .rejilla { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .card { background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.1); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 8px; height: 196px; }
+  .card strong { font-size: 17px; line-height: 1.25; }
+  .card .precio { font-size: 26px; font-weight: 800; margin-top: auto; }
+  .card .pie { display: flex; justify-content: space-between; align-items: center; }
+
+  /* 3: categorías a la izquierda y ficha a la derecha */
+  .tres { flex: 1; display: grid; grid-template-columns: 170px 1fr 270px; gap: 12px; min-height: 0; }
+  .lado { display: flex; flex-direction: column; gap: 6px; }
+  .lado span { padding: 11px 14px; border-radius: 10px; background: rgba(255,255,255,.07); font-weight: 600; font-size: 14px; }
+  .lado span.on { background: #fff; color: #111; }
+  .ficha { background: #fff; color: #111; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+  .ficha .precio { font-size: 36px; font-weight: 800; }
+  .ficha .fila { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid #e4e4e6; font-size: 14px; }
+  .ficha .btn { background: #111113; color: #fff; text-align: center; }
+</style>
+</head>
+<body>
+<h2>Productos 1 · Lista (como la Caja)</h2>
+<div class="p" id="uno"></div>
+<h2>Productos 2 · Tarjetas</h2>
+<div class="p" id="dos"></div>
+<h2>Productos 3 · Categorías a un lado y ficha del producto</h2>
+<div class="p" id="tres"></div>
+<script>
+  const items = [
+    ['iPhone 13 128GB', 'iPhone', 'Negro · 2  Azul · 1', 3, '$1.850.000', 'ok', 'Disponible'],
+    ['Cargador 20W original', 'Accesorios', 'Blanco · 14', 14, '$65.000', 'ok', 'Disponible'],
+    ['Perfume Lattafa Asad', 'Perfumes', '100 ml · 2', 2, '$140.000', 'bajo', 'Poco'],
+    ['AirPods Pro 2', 'Apple', 'Única · 0', 0, '$890.000', 'no', 'Agotado'],
+    ['Forro iPhone 15', 'Accesorios', 'Negro · 6  Rosa · 3', 9, '$35.000', 'ok', 'Disponible'],
+  ]
+  const cab = '<div class="cab"><div><h1>Productos</h1><span class="gris">5 modelos · 28 unidades</span></div><span class="btn">Importar</span><span class="btn">Exportar</span><span class="btn blanco">+ Nuevo producto</span></div>'
+  const busca = '<div class="busca">🔍 Buscar por nombre, código o IMEI</div>'
+  const cats = ['Todas 5', 'iPhone 1', 'Apple 1', 'Accesorios 2', 'Perfumes 1']
+  const chips = '<div class="cats">' + cats.map((c, i) => `<span class="${i ? '' : 'on'}">${c}</span>`).join('') + '</div>'
+
+  uno.innerHTML = cab + busca + chips + '<table><tr><th>PRODUCTO</th><th>CATEGORÍA</th><th>VARIANTES</th><th>STOCK</th><th>PRECIO</th><th>ESTADO</th><th></th></tr>' +
+    items.map(([n, c, v, s, p, k, e]) => `<tr><td><b>${n}</b></td><td>${c}</td><td>${v}</td><td>${s}</td><td><b>${p}</b></td><td><span class="${k}">${e}</span></td><td class="gris">Editar · Historial</td></tr>`).join('') + '</table>'
+
+  dos.innerHTML = cab + busca + chips + '<div class="rejilla">' +
+    items.map(([n, c, v, s, p, k, e]) => `<div class="card"><span class="gris">${c}</span><strong>${n}</strong><span class="gris">${v}</span><div class="precio">${p}</div><div class="pie"><span class="${k}">${e} · ${s}</span><span class="gris">Editar</span></div></div>`).join('') + '</div>'
+
+  tres.innerHTML = cab + busca + '<div class="tres"><div class="lado">' + cats.map((c, i) => `<span class="${i ? '' : 'on'}">${c}</span>`).join('') + '</div><div><table><tr><th>PRODUCTO</th><th>STOCK</th><th>PRECIO</th></tr>' +
+    items.map(([n, c, v, s, p, k], i) => `<tr style="${i ? '' : 'background:rgba(255,255,255,.14)'}"><td><b>${n}</b><small>${c}</small></td><td><span class="${k}">${s}</span></td><td><b>${p}</b></td></tr>`).join('') +
+    '</table></div><div class="ficha"><h3>iPhone 13 128GB</h3><div class="precio">$1.850.000</div><div><div class="fila"><span>Negro</span><b>2</b></div><div class="fila"><span>Azul</span><b>1</b></div><div class="fila"><span>Costo</span><b>$1.500.000</b></div><div class="fila"><span>Garantía</span><b>90 días</b></div></div><div class="btn" style="margin-top:auto">Editar</div><div class="btn">Historial</div></div></div>'
+
+  const ajustar = () => document.querySelectorAll('.p').forEach((p) => (p.style.zoom = Math.min(1, (document.documentElement.clientWidth - 24) / 1100)))
+  addEventListener('resize', ajustar); ajustar()
+</script>
+</body>
+</html>

@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diseños de Caja</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: #555; padding: 12px; }
+  h2 { color: #fff; font-size: 16px; margin: 6px 0 8px; }
+  .p { width: 1280px; height: 720px; display: flex; flex-direction: column; border-radius: 10px; overflow: hidden; margin-bottom: 14px; position: relative; }
+  table { width: 100%; border-collapse: collapse; font-size: 17px; }
+  th { text-align: left; font-size: 13px; letter-spacing: 1px; padding: 10px 16px; }
+  td { padding: 11px 16px; }
+  .r { text-align: right; }
+  .lista { flex: 1; position: relative; }
+  .lista table { position: relative; z-index: 1; }
+  .marca { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 320px; -webkit-mask-image: radial-gradient(circle closest-side, #000 72%, transparent 98%); mask-image: radial-gradient(circle closest-side, #000 72%, transparent 98%); }
+  .datos { display: flex; gap: 28px; padding: 8px 18px; font-size: 14px; }
+  .datos b { font-size: 16px; }
+  .teclas { display: flex; gap: 8px; padding: 8px 12px; }
+  .teclas span { flex: 1; text-align: center; padding: 8px 4px; border-radius: 8px; font-size: 13px; font-weight: 600; }
+  .teclas kbd { display: block; font: 700 11px monospace; opacity: .6; }
+
+  .cab { display: grid; grid-template-columns: 330px 1fr 130px; gap: 8px; padding: 10px; }
+  .caja-dato { border-radius: 8px; padding: 6px 12px; font-size: 14px; }
+  .cliente { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .cliente > :first-child, .cliente > :last-child { grid-column: 1 / -1; }
+  .nombre { display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 8px; }
+  .nombre strong { font-size: 34px; letter-spacing: 6px; }
+  .nombre span { font-size: 15px; letter-spacing: 3px; opacity: .7; }
+  .num { display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 8px; font-size: 46px; font-weight: 700; }
+  .num small { font-size: 11px; letter-spacing: 2px; font-weight: 600; }
+  .barra-total { display: flex; align-items: stretch; height: 96px; }
+  .barra-total .et { flex: 1; display: flex; align-items: center; justify-content: flex-end; padding: 0 28px; font-size: 32px; font-weight: 600; }
+  .barra-total .val { width: 420px; display: flex; align-items: center; justify-content: flex-end; padding: 0 24px; font-size: 60px; font-weight: 800; }
+
+  /* 1: clásico como la foto, con los colores de Zona */
+  .a { background: #e9e9eb; color: #1d1d1f; }
+  .a .caja-dato, .a .nombre { background: #fff; border: 1px solid #d5d5d9; }
+  .a .num { background: #1d1d1f; color: #fff; }
+  .a th { background: #1d1d1f; color: #fff; }
+  .a .lista { background: #fff; }
+  .a td { border-bottom: 1px solid #ececef; }
+  .a .marca { filter: grayscale(1) invert(1) contrast(1.6); mix-blend-mode: multiply; opacity: .09; }
+  .a .datos { background: #d4d3d4; }
+  .a .barra-total .et { background: #1d1d1f; color: #fff; }
+  .a .barra-total .val { background: #fff; }
+  .a .teclas span { background: #fff; border: 1px solid #d5d5d9; }
+
+  /* 2: oscuro, igual que la portada */
+  .b { background: radial-gradient(circle at 50% 45%, #3b3c41 0%, #1b1c1f 55%, #0d0d0f 100%); color: #eee; }
+  .b .caja-dato, .b .nombre { background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.1); }
+  .b .num { background: #fff; color: #111; }
+  .b th { background: rgba(255,255,255,.1); color: #fff; }
+  .b td { border-bottom: 1px solid rgba(255,255,255,.08); }
+  .b .marca { filter: grayscale(1) contrast(1.15) brightness(1.25); mix-blend-mode: screen; opacity: .3; }
+  .b .datos { background: rgba(255,255,255,.06); color: #bbb; }
+  .b .datos b { color: #fff; }
+  .b .barra-total .et { background: rgba(255,255,255,.08); }
+  .b .barra-total .val { background: #fff; color: #111; }
+  .b .teclas span { background: rgba(255,255,255,.08); }
+
+  /* 3: lista a la izquierda, total y botones a la derecha */
+  .c { background: #f1f1f3; color: #1d1d1f; }
+  .c .arriba { display: flex; align-items: center; gap: 16px; padding: 10px 18px; background: #111113; color: #fff; }
+  .c .arriba strong { font-size: 24px; letter-spacing: 5px; margin-right: auto; }
+  .c .cuerpo { flex: 1; display: grid; grid-template-columns: 1fr 340px; gap: 12px; padding: 12px; min-height: 0; }
+  .c .lista { background: #fff; border-radius: 10px; overflow: hidden; }
+  .c th { background: #2b2b2e; color: #fff; }
+  .c td { border-bottom: 1px solid #ececef; }
+  .c .marca { filter: grayscale(1) invert(1) contrast(1.6); mix-blend-mode: multiply; opacity: .09; }
+  .c aside { display: flex; flex-direction: column; gap: 10px; }
+  .c .tarjeta { background: #fff; border-radius: 10px; padding: 12px 16px; font-size: 15px; }
+  .c .total { background: #111113; color: #fff; border-radius: 10px; padding: 18px; text-align: right; }
+  .c .total small { letter-spacing: 3px; opacity: .6; }
+  .c .total div { font-size: 54px; font-weight: 800; }
+  .c .teclas { display: grid; grid-template-columns: 1fr 1fr; padding: 0; }
+  .c .teclas span { background: #fff; padding: 12px 4px; }
+  .c .cobrar { margin-top: auto; background: #111113; color: #fff; border-radius: 10px; text-align: center; padding: 20px; font-size: 24px; font-weight: 700; }
+</style>
+</head>
+<body>
+<h2>Caja 1 · Clásica (como la foto, con los colores de Zona)</h2>
+<div class="p a"></div>
+<h2>Caja 2 · Oscura (igual que la portada)</h2>
+<div class="p b"></div>
+<h2>Caja 3 · Total y botones a la derecha</h2>
+<div class="p c"></div>
+<script>
+  const items = [['0001', 'iPhone 13 128GB Negro', 1, '1.850.000'], ['0014', 'Cargador 20W original', 2, '65.000', '130.000'], ['0032', 'Perfume Lattafa Asad', 1, '140.000']]
+  const tabla = '<table><tr><th>CÓDIGO</th><th>DESCRIPCIÓN</th><th class="r">CANT</th><th class="r">PRECIO</th><th class="r">TOTAL</th></tr>' +
+    items.map(([c, d, n, p, t]) => `<tr><td>${c}</td><td>${d}</td><td class="r">${n}</td><td class="r">$${p}</td><td class="r"><b>$${t || p}</b></td></tr>`).join('') + '</table>'
+  const lista = '<div class="lista"><img class="marca" src="/logo-portada.png" alt="">' + tabla + '</div>'
+  const teclas = '<div class="teclas">' + [['F3', 'Catálogo'], ['Ctrl +', 'Cupo'], ['Ctrl L', 'Devolución'], ['Ctrl G', 'Sacar dinero'], ['Supr', 'Quitar'], ['F9', 'Cobrar']].map(([k, t]) => `<span><kbd>${k}</kbd>${t}</span>`).join('') + '</div>'
+  const cab = '<div class="cab"><div class="cliente"><div class="caja-dato">👤 <b>CONSUMIDOR FINAL</b></div><div class="caja-dato">Puntos<br><b>0</b></div><div class="caja-dato">No.<br><b>C1-00063</b></div><div class="caja-dato">Código: ▌</div></div>' +
+    '<div class="nombre"><strong>ZONA ORIGINALS</strong><span>OCAÑA · 29/12/2026 · 10:32</span></div><div class="num"><small>CAJA</small>1</div></div>'
+  const datos = '<div class="datos"><span>Ítems <b>3</b></span><span>Unidades <b>4</b></span><span>Puntos <b>212</b></span><span style="margin-left:auto">Atiende: <b>Jesús</b></span></div>'
+  const total = '<div class="barra-total"><div class="et">Total</div><div class="val">$2.120.000</div></div>'
+  document.querySelector('.a').innerHTML = cab + lista + datos + total + teclas
+  document.querySelector('.b').innerHTML = cab + lista + datos + total + teclas
+  document.querySelector('.c').innerHTML = '<div class="arriba"><strong>ZONA ORIGINALS</strong><span>No. C1-00063</span><span>29/12/2026 · 10:32</span><span>CAJA 1</span></div><div class="cuerpo">' + lista +
+    '<aside><div class="tarjeta">👤 <b>CONSUMIDOR FINAL</b><br>Puntos 0 · Código: ▌</div><div class="total"><small>TOTAL</small><div>$2.120.000</div>3 ítems · 4 unidades</div>' + teclas + '<div class="cobrar">COBRAR (F9)</div></aside></div>'
+  const ajustar = () => { document.querySelectorAll('.p').forEach((p) => (p.style.zoom = Math.min(1, (document.documentElement.clientWidth - 24) / 1280))) }
+  addEventListener('resize', ajustar); ajustar()
+</script>
+</body>
+</html>

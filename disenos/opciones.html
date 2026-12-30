@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Opciones de diseño</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: #555; padding: 16px; }
+  h2 { color: #fff; margin: 8px 0; font-size: 18px; }
+  .pantalla { display: flex; height: 600px; border-radius: 12px; overflow: hidden; margin-bottom: 28px; position: relative; }
+  nav { width: 230px; flex: none; padding: 14px 10px; display: flex; flex-direction: column; gap: 2px; position: relative; z-index: 1; }
+  nav b { font-size: 13px; letter-spacing: 2px; padding: 4px 12px 12px; }
+  nav span { padding: 8px 12px; border-radius: 8px; font-size: 14px; }
+  nav span.on { font-weight: 700; }
+  main { flex: 1; position: relative; padding: 20px; }
+  .barra { display: flex; justify-content: space-between; font-size: 13px; position: relative; z-index: 1; }
+  .marca { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 440px; max-width: 80%; border-radius: 50%; pointer-events: none;
+    -webkit-mask-image: radial-gradient(circle, #000 52%, transparent 71%); mask-image: radial-gradient(circle, #000 52%, transparent 71%); }
+
+  /* A: blanco */
+  .a { background: #f7f7f8; color: #222; }
+  .a nav { background: #fff; border-right: 1px solid #e6e6e8; }
+  .a nav span.on { background: #1d1d1f; color: #fff; }
+  .a .marca { filter: grayscale(1) invert(1) contrast(1.6); mix-blend-mode: multiply; opacity: .22; }
+
+  /* B: menú negro, fondo blanco */
+  .b { background: #fff; color: #222; }
+  .b nav { background: #111113; color: #d8d8dc; }
+  .b nav span.on { background: #fff; color: #111; }
+  .b .marca { filter: grayscale(1) invert(1) contrast(1.6); mix-blend-mode: multiply; opacity: .16; }
+
+  /* C: oscuro difuminado con logo blanco */
+  .c { background: radial-gradient(circle at 62% 50%, #4a4b50 0%, #1b1c1f 55%, #0d0d0f 100%); color: #eee; }
+  .c nav { background: rgba(255,255,255,.06); backdrop-filter: blur(14px); border-right: 1px solid rgba(255,255,255,.1); }
+  .c nav span.on { background: rgba(255,255,255,.92); color: #111; }
+  .c .marca { filter: grayscale(1) contrast(2.4) brightness(1.1); mix-blend-mode: screen; opacity: .55; }
+</style>
+</head>
+<body>
+<h2>Opción 1 · Blanco limpio</h2>
+<div class="pantalla a"></div>
+<h2>Opción 2 · Menú negro, fondo blanco</h2>
+<div class="pantalla b"></div>
+<h2>Opción 3 · Oscuro con logo blanco difuminado</h2>
+<div class="pantalla c"></div>
+<script>
+  const menu = ['Inicio', 'Caja', 'Productos', 'Clientes', 'Proveedores', 'Empleados', 'Movimientos de mercancía', 'Informes de ventas', 'Empresa', 'Tesorería', 'Mantenimiento', 'Básicos', 'Contabilidad', 'Consultar movimientos']
+  document.querySelectorAll('.pantalla').forEach((p) => {
+    p.innerHTML = '<nav><b>ZONA ORIGINALS</b>' + menu.map((m, i) => '<span class="' + (i ? '' : 'on') + '">' + m + '</span>').join('') +
+      '</nav><main><div class="barra"><span>Caja 1 · Administrador</span><span>29/12/2026</span></div><img class="marca" src="/logo.png" alt=""></main>'
+  })
+</script>
+</body>
+</html>

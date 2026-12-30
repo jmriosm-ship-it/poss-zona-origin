@@ -1,0 +1,53 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Diseños de permisos</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { font: 14px 'Segoe UI', sans-serif; background: #111113; color: #111113; padding: 20px; }
+  h2 { color: #fff; font-size: 15px; margin: 22px 0 8px; }
+  .v { background: #fafafa; border-radius: 12px; max-width: 760px; margin: 0 auto; padding: 18px 20px; }
+  h3 { font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: #85858b; margin: 14px 0 8px; }
+  h3:first-child { margin-top: 0; }
+  button { font: inherit; cursor: pointer; color: inherit; }
+  .lista { background: #fff; border: 1px solid #e2e2e4; border-radius: 10px; }
+  .fila { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 9px 14px; border-bottom: 1px solid #eee; cursor: pointer; }
+  .fila:last-child { border: 0; }
+  .fila small, .t small { display: block; color: #85858b; font-size: 12px; }
+  .sw { width: 40px; height: 22px; border-radius: 99px; background: #d5d5da; position: relative; flex: none; transition: .2s; }
+  .sw::after { content: ''; position: absolute; width: 18px; height: 18px; border-radius: 50%; background: #fff; top: 2px; left: 2px; transition: .2s; }
+  .on .sw { background: #111113; } .on .sw::after { left: 20px; }
+  .rej { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .t { position: relative; text-align: left; background: #fff; border: 1px solid #e2e2e4; border-radius: 10px; padding: 12px 14px; }
+  .t.on { background: #111113; border-color: #111113; color: #fff; }
+  .t.on small { color: #b9b9c0; } .t.on::after { content: '✓'; position: absolute; top: 8px; right: 12px; }
+  .perf { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .perf button { padding: 12px; border-radius: 10px; border: 1px solid #dcdce0; background: #fff; font-weight: 700; }
+  .perf button small { display: block; font-weight: 400; color: #85858b; }
+  .perf button.sel { background: #111113; color: #fff; border-color: #111113; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { padding: 8px 14px; border-radius: 99px; border: 1px solid #dcdce0; background: #fff; }
+  .chip.on { background: #111113; border-color: #111113; color: #fff; } .chip.on::before { content: '✓ '; }
+  .desc { display: flex; gap: 8px; align-items: center; margin-top: 4px; }
+</style></head><body>
+<h2>Permisos 1 · Interruptores</h2><div class="v" id="uno"></div>
+<h2>Permisos 2 · Tarjetas (tocas y quedan en negro)</h2><div class="v" id="dos"></div>
+<h2>Permisos 3 · Perfiles rápidos + ajustes</h2><div class="v" id="tres"></div>
+<script>
+  const PANT = [['Proveedores', 'Ver y editar proveedores'], ['Entradas y salidas', 'Mover mercancía sin venta'], ['Tesorería', 'Cajas y saldos'], ['Clientes', 'Lista de clientes'], ['Ventas', 'Solo las suyas'], ['Deudas', 'Cobrar y pagar']]
+  const ACC = [['Crear y editar productos', 'Sin ver costos'], ['Anular y devolver', 'Ventas ya hechas']]
+  const fila = ([t, d], on) => '<div class="fila' + (on ? ' on' : '') + '" data-t="' + t + '"><span>' + t + '<small>' + d + '</small></span><span class="sw"></span></div>'
+  const tarjeta = ([t, d], on) => '<button class="t' + (on ? ' on' : '') + '" data-t="' + t + '"><b>' + t + '</b><small>' + d + '</small></button>'
+  const chip = ([t], on) => '<button class="chip' + (on ? ' on' : '') + '" data-t="' + t + '">' + t + '</button>'
+  const desc = '<h3>Descuento máximo sin PIN</h3><div class="desc chips">' + ['0%', '5%', '10%', '20%', 'Sin límite'].map((x) => '<button class="chip uno' + (x === 'Sin límite' ? ' on' : '') + '">' + x + '</button>').join('') + '</div>'
+  const act = (t) => t === 'Crear y editar productos'
+  uno.innerHTML = '<h3>Puede ver (además de Caja e Inventario)</h3><div class="lista">' + PANT.map((x) => fila(x)).join('') + '</div><h3>Puede hacer</h3><div class="lista">' + ACC.map((x) => fila(x, act(x[0]))).join('') + '</div>' + desc
+  dos.innerHTML = '<h3>Puede ver (además de Caja e Inventario)</h3><div class="rej">' + PANT.map((x) => tarjeta(x)).join('') + '</div><h3>Puede hacer</h3><div class="rej">' + ACC.map((x) => tarjeta(x, act(x[0]))).join('') + '</div>' + desc
+  tres.innerHTML = '<h3>Perfil</h3><div class="perf"><button class="sel" data-p="Crear y editar productos">Vendedora<small>Lo básico</small></button><button data-p="Crear y editar productos,Clientes,Ventas,Anular y devolver">Encargada<small>Clientes, ventas y devoluciones</small></button><button data-p="*">De confianza<small>Todo lo de la lista</small></button></div><h3>Puede ver</h3><div class="chips">' + PANT.map((x) => chip(x)).join('') + '</div><h3>Puede hacer</h3><div class="chips">' + ACC.map((x) => chip(x, act(x[0]))).join('') + '</div>' + desc
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('.fila, .t, .chip, .perf button')
+    if (!b) return
+    if (b.dataset.p) {
+      b.parentNode.querySelectorAll('button').forEach((x) => x.classList.toggle('sel', x === b))
+      tres.querySelectorAll('[data-t]').forEach((c) => c.classList.toggle('on', b.dataset.p === '*' || b.dataset.p.split(',').includes(c.dataset.t)))
+    } else if (b.classList.contains('uno')) b.parentNode.querySelectorAll('.chip').forEach((x) => x.classList.toggle('on', x === b))
+    else b.classList.toggle('on')
+  })
+</script></body></html>
