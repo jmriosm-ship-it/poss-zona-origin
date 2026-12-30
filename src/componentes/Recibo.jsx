@@ -1,3 +1,4 @@
+import { useRef, useState } from 'react'
 import { imprimir } from '../impresion.js'
 import FacturaVenta from './FacturaVenta.jsx'
 import { useConfig, useClientes } from '../almacen.js'
@@ -160,19 +161,45 @@ export default function Recibo({ venta, onCerrar, textoCerrar = 'Nueva venta' })
   const config = useConfig()
   const cliente = useClientes().find((c) => c.id === venta.clienteId)
   const numero = numeroWhatsapp(cliente?.whatsapp || cliente?.telefono || venta.clienteTelefono)
+  const caja = useRef(null)
+  const [aviso, setAviso] = useState('')
+
+  // En el programa instalado se manda el PDF con el diseño; en el navegador, el recibo en texto
+  async function enviarPdf() {
+    const copia = caja.current.querySelector('.ticket').cloneNode(true)
+    copia.style.cssText = 'position:absolute;visibility:hidden;width:72mm;max-width:none;margin:0'
+    document.body.append(copia)
+    const altoMm = Math.ceil((copia.offsetHeight * 25.4) / 96) + 15
+    copia.remove()
+    const saludo = 'Hola' + (venta.clienteNombre ? ' ' + venta.clienteNombre : '') + ', te envío tu factura de ' + config.negocio + '.'
+    const r = await window.zoFactura.whatsapp({
+      nombre: 'Factura ' + etiquetaVenta(venta) + ' ' + (venta.clienteNombre || ''),
+      altoMm,
+      enlace: 'https://wa.me/' + numero + '?text=' + encodeURIComponent(saludo),
+    })
+    setAviso(r.ok ? 'PDF copiado: en el chat de WhatsApp oprime Ctrl V (o arrastra el archivo).' : 'No se pudo crear el PDF: ' + r.error)
+  }
+
   return (
     <div className="fondo-modal">
-      <div className="modal modal-chico">
+      <div className="modal modal-chico" ref={caja}>
         <Ticket venta={venta} config={config} />
 
+        {aviso && <p className="gris sin-imprimir">{aviso}</p>}
         <div className="modal-pie sin-imprimir">
           <button className="btn" onClick={onCerrar}>
             {textoCerrar}
           </button>
           <FacturaVenta venta={venta} />
-          <a className="btn" href={'https://wa.me/' + numero + '?text=' + encodeURIComponent(textoRecibo(venta, config))} target="_blank" rel="noreferrer">
-            WhatsApp
-          </a>
+          {window.zoFactura ? (
+            <button className="btn" onClick={enviarPdf}>
+              WhatsApp PDF
+            </button>
+          ) : (
+            <a className="btn" href={'https://wa.me/' + numero + '?text=' + encodeURIComponent(textoRecibo(venta, config))} target="_blank" rel="noreferrer">
+              WhatsApp
+            </a>
+          )}
           <button className="btn oscuro" onClick={() => imprimir()}>
             Imprimir recibo
           </button>

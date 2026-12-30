@@ -2,6 +2,10 @@
 const { app, BrowserWindow, Menu, ipcMain, shell } = require('electron')
 const path = require('path')
 const fs = require('fs')
+const { execFile } = require('child_process')
+const guardarFacturaPdf = require('./factura.cjs')
+
+const ES_WHATSAPP = /^https:\/\/(wa\.me|api\.whatsapp\.com|web\.whatsapp\.com)\//
 
 // Copias de seguridad automáticas: Documentos\Zona Originals\Copias (una por día, se guardan 30)
 const carpetaCopias = () => path.join(app.getPath('documents'), 'Zona Originals', 'Copias')
@@ -41,6 +45,19 @@ ipcMain.handle('copias:listar', () => {
 ipcMain.handle('copias:leer', (_e, nombre) => (NOMBRE_COPIA.test(String(nombre)) ? fs.readFileSync(path.join(carpetaCopias(), nombre), 'utf8') : null))
 ipcMain.handle('impresion:listar', async (e) => (await e.sender.getPrintersAsync()).map((p) => ({ nombre: p.name, predeterminada: Boolean(p.isDefault) })))
 ipcMain.handle('impresion:imprimir', (e, nombre) => new Promise((ok) => e.sender.print({ silent: true, deviceName: String(nombre), printBackground: true }, (exito, razon) => ok({ ok: exito, error: razon }))))
+// Factura en PDF para WhatsApp: se guarda en Documentos, queda copiada (Ctrl V) y se abre el chat
+ipcMain.handle('factura:whatsapp', async (e, datos) => {
+  try {
+    const archivo = await guardarFacturaPdf(e.sender, datos, path.join(app.getPath('documents'), 'Zona Originals', 'Facturas'))
+    // la ruta va por variable de entorno para que ningún nombre se interprete como comando
+    execFile('powershell.exe', ['-NoProfile', '-Command', 'Set-Clipboard -LiteralPath $env:ZO_PDF'], { env: { ...process.env, ZO_PDF: archivo }, windowsHide: true }, () => {})
+    shell.showItemInFolder(archivo)
+    if (ES_WHATSAPP.test(String(datos.enlace))) await shell.openExternal(datos.enlace)
+    return { ok: true, archivo }
+  } catch (err) {
+    return { ok: false, error: String(err.message || err) }
+  }
+})
 ipcMain.handle('copias:abrir', () => {
   fs.mkdirSync(carpetaCopias(), { recursive: true })
   return shell.openPath(carpetaCopias())
@@ -59,7 +76,7 @@ function crearVentana() {
   })
   Menu.setApplicationMenu(null)
   ventana.webContents.setWindowOpenHandler(({ url }) => {
-    if (/^https:\/\/(wa\.me|api\.whatsapp\.com|web\.whatsapp\.com)\//.test(url)) shell.openExternal(url)
+    if (ES_WHATSAPP.test(url)) shell.openExternal(url)
     return { action: 'deny' }
   })
   ventana.loadFile(path.join(__dirname, '..', 'dist', 'index.html'))

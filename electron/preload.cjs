@@ -12,3 +12,7 @@ contextBridge.exposeInMainWorld('zoCopias', {
   leer: (nombre) => ipcRenderer.invoke('copias:leer', nombre),
   abrirCarpeta: () => ipcRenderer.invoke('copias:abrir'),
 })
+
+contextBridge.exposeInMainWorld('zoFactura', {
+  whatsapp: (datos) => ipcRenderer.invoke('factura:whatsapp', datos),
+})

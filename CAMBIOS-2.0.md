@@ -10,7 +10,7 @@ Base: versión 1.6. Los archivos son de `src/`.
 | Cotizaciones | Precio guardado, envío por WhatsApp y «Cobrar en la Caja». No aparta inventario. | `pantallas/Cotizaciones.jsx`, `almacen.js`, `pantallas/Caja.jsx` |
 | Garantías | Busca por IMEI, cliente o venta y anota reclamos. | `pantallas/Garantias.jsx`, `almacen.js` |
 | Retoma | Equipo usado como parte de pago; entra al inventario en «Usados». | `componentes/Cobro.jsx`, `almacen.js`, `pantallas/Caja.jsx` |
-| Recibo por WhatsApp | Botón en el recibo. | `componentes/Recibo.jsx` |
+| Factura en PDF por WhatsApp | El botón guarda el PDF con el diseño del recibo (Documentos/Zona Originals/Facturas), lo copia y abre el chat: Ctrl V y enviar. | `componentes/Recibo.jsx`, `electron/factura.cjs`, `electron/main.cjs`, `electron/preload.cjs` (estos en la raíz, no en `src`) |
 | Conteo de caja | Billetes y monedas al cerrar; sale en el ticket. | `componentes/CierreCaja.jsx` |
 | Cliente al cobrar | Buscar o crear; queda en Clientes. Pide autorización de datos. | `componentes/Cobro.jsx`, `pantallas/Caja.jsx` |
 | Banco de transferencia | Se elige al cobrar y se filtra en Ventas. | `utils.js`, `componentes/Cobro.jsx`, `pantallas/Ventas.jsx`, `componentes/DetalleVenta.jsx` |
